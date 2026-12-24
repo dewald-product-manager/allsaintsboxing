@@ -14,6 +14,9 @@ interface Env {
   RESEND_FROM_EMAIL?: string; // e.g. "All Saints Boxing <website@allsaintsboxing.co.za>"
   CONTACT_TO_EMAIL?: string; // where applications, orders and messages go
   EFT_DETAILS?: string; // bank details for EFT orders, one item per line
+  // Other sites allowed to post the forms here, comma-separated, e.g. "https://<user>.github.io" when the pages are
+  // served by GitHub Pages and only the forms run on this Worker.
+  ALLOWED_ORIGINS?: string;
 }
 
 const MAX_BODY = 600_000; // the drawn signature is a PNG data URL, so allow room for it
@@ -333,6 +336,26 @@ async function audio(request: Request, env: Env): Promise<Response> {
   return secure(new Response(head ? null : body.slice(start, end + 1), { status: 206, headers }));
 }
 
+/** CORS headers for a form post: none for the site's own pages, the origin echoed back for an allowed other site
+ *  (ALLOWED_ORIGINS), or null for anyone else. */
+function corsFor(origin: string | null, url: URL, env: Env): Record<string, string> | null {
+  if (!origin) return {};
+  let host: string;
+  try {
+    host = new URL(origin).host;
+  } catch {
+    return null;
+  }
+  if (host === url.host) return {};
+  const allowed = (env.ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
+  return allowed.includes(origin) ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" } : null;
+}
+
+const withHeaders = (res: Response, headers: Record<string, string>) => {
+  for (const [k, v] of Object.entries(headers)) res.headers.set(k, v);
+  return res;
+};
+
 const routes: Record<string, (data: Record<string, unknown>, env: Env) => Promise<Response>> = {
   "/api/contact": handleContact,
   "/api/apply": handleApply,
@@ -368,24 +391,17 @@ const worker = {
     const handler = routes[url.pathname.replace(/\/$/, "")];
 
     if (handler) {
-      if (request.method !== "POST") return json(405, { ok: false, error: "Method not allowed" });
-      const origin = request.headers.get("origin");
-      if (origin && new URL(origin).host !== url.host) return json(403, { ok: false, error: "Forbidden" });
-      const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
-      if (env.FORM_LIMITER && !(await env.FORM_LIMITER.limit({ key: ip })).success) {
-        return json(429, { ok: false, error: "Too many attempts. Please wait a minute and try again." });
+      const cors = corsFor(request.headers.get("origin"), url, env);
+      if (!cors) return json(403, { ok: false, error: "Forbidden" });
+      if (request.method === "OPTIONS") {
+        return withHeaders(new Response(null, { status: 204 }), {
+          ...cors,
+          "Access-Control-Allow-Methods": "POST",
+          "Access-Control-Allow-Headers": "content-type",
+          "Access-Control-Max-Age": "86400",
+        });
       }
-      const data = await readBody(request);
-      if (!data) return json(400, { ok: false, error: "We couldn't read that submission." });
-      // Honeypot: bots fill the hidden "company" field. Pretend it worked.
-      if (str(data.company)) return json(200, { ok: true, ref: "OK" });
-      if (!env.CONTACT_TO_EMAIL) return json(503, { ok: false, error: "Online forms aren't switched on yet. Please contact the gym directly." });
-      try {
-        return await handler(data, env);
-      } catch (err) {
-        console.error(url.pathname, err);
-        return json(502, { ok: false, error: "We couldn't send that just now. Please try again in a minute." });
-      }
+      return withHeaders(await form(request, env, url, handler), cors);
     }
 
     if (url.pathname.startsWith("/api/")) return json(404, { ok: false, error: "Not found" });
@@ -393,5 +409,25 @@ const worker = {
     return secure(await env.ASSETS.fetch(request));
   },
 };
+
+/** One form post, once its origin has been checked. */
+async function form(request: Request, env: Env, url: URL, handler: (data: Record<string, unknown>, env: Env) => Promise<Response>): Promise<Response> {
+  if (request.method !== "POST") return json(405, { ok: false, error: "Method not allowed" });
+  const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+  if (env.FORM_LIMITER && !(await env.FORM_LIMITER.limit({ key: ip })).success) {
+    return json(429, { ok: false, error: "Too many attempts. Please wait a minute and try again." });
+  }
+  const data = await readBody(request);
+  if (!data) return json(400, { ok: false, error: "We couldn't read that submission." });
+  // Honeypot: bots fill the hidden "company" field. Pretend it worked.
+  if (str(data.company)) return json(200, { ok: true, ref: "OK" });
+  if (!env.CONTACT_TO_EMAIL) return json(503, { ok: false, error: "Online forms aren't switched on yet. Please contact the gym directly." });
+  try {
+    return await handler(data, env);
+  } catch (err) {
+    console.error(url.pathname, err);
+    return json(502, { ok: false, error: "We couldn't send that just now. Please try again in a minute." });
+  }
+}
 
 export default worker;

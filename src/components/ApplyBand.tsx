@@ -14,13 +14,13 @@ export function ApplyBand() {
         <div className="melt-down h-[62%]" />
       </div>
       <div className="shell grid min-h-[80svh] content-end justify-items-start gap-8 pb-20 pt-[45svh] lg:content-center lg:pt-24">
-        <h2 id="band-title" className="display display-xl max-w-[11ch]" data-reveal>
+        <h2 id="band-title" className="display display-xl max-w-[11ch]" data-reveal suppressHydrationWarning>
           Show up. Every time.
         </h2>
-        <p className="max-w-sm text-bone/80" data-reveal>
+        <p className="max-w-sm text-bone/80" data-reveal suppressHydrationWarning>
           If you&apos;re ready to commit to the work, tell us about yourself. A coach will be in touch.
         </p>
-        <Link href="/apply/" className="btn btn-primary" data-reveal>
+        <Link href="/apply/" className="btn btn-primary" data-reveal suppressHydrationWarning>
           Apply to train
         </Link>
       </div>

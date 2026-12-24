@@ -9,13 +9,15 @@
  * `id` is no longer needed (each SVG is its own document) and is accepted for compatibility.
  */
 
+import { asset } from "@/lib/base";
+
 type Props = { id?: string; className?: string };
 
 /** The star mark on its own. */
 export function LogoMark({ className = "" }: Props) {
   return (
     <img
-      src="/brand/logo-mark.svg"
+      src={asset("/brand/logo-mark.svg")}
       width={560}
       height={462}
       alt=""
@@ -34,7 +36,7 @@ export function LogoHeader({ className = "" }: Props) {
       aria-label="All Saints Boxing"
     >
       <img
-        src="/brand/logo-word.svg"
+        src={asset("/brand/logo-word.svg")}
         width={960}
         height={187}
         alt=""
@@ -48,14 +50,14 @@ export function LogoHeader({ className = "" }: Props) {
 /** The full stacked logo (footer). The vector carries its gold and chrome as heavy gradients (about 90 KB even
  *  compressed), so the footer shows it pre-rendered at 1.5x, 2.25x and 3x its display width: AVIF (20–40 KB), WebP fallback. */
 export function LogoFull({ className = "" }: Props) {
-  const set = (ext: string) => [480, 720, 960].map((w) => `/brand/logo-full-${w}.${ext} ${w}w`).join(", ");
+  const set = (ext: string) => [480, 720, 960].map((w) => `${asset(`/brand/logo-full-${w}.${ext}`)} ${w}w`).join(", ");
   const sizes = "(min-width: 83.5rem) 20rem, (min-width: 62.5rem) 24vw, 15rem";
   return (
     <span className={`logo-glow inline-block w-max ${className}`}>
       <picture>
         <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
         <img
-          src="/brand/logo-full-720.webp"
+          src={asset("/brand/logo-full-720.webp")}
           srcSet={set("webp")}
           sizes={sizes}
           width={960}

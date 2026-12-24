@@ -8,7 +8,7 @@ export default function ApplicationReceived() {
   return (
     <section className="relative isolate overflow-hidden bg-mist text-ink">
       <div className="absolute inset-0 -z-10">
-        <Img name="sil-teal-flex" alt="" position="50% 35%" />
+        <Img name="sil-teal-flex" alt="" position="50% 35%" priority />
       </div>
       <div className="shell grid min-h-[100svh] content-center justify-items-start gap-8 py-32">
         <h1 className="display display-giant max-w-[10ch]">

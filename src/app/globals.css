@@ -59,7 +59,7 @@ body::after {
   pointer-events: none;
   z-index: 35;
   opacity: 0.035;
-  background: url("/brand/grain.png") repeat;
+  background: var(--grain, url("/brand/grain.png")) repeat;
   background-size: 160px;
 }
 
@@ -222,6 +222,13 @@ body::after {
     transition-delay: var(--d, 0ms);
   }
   .js [data-reveal].in { opacity: 1; transform: none; }
+  /* Content already on screen when the page arrives is not held back until JavaScript has loaded: a tiny inline
+     script at the end of the page (layout.tsx) marks it before the first paint, and it rises in straight away, so the
+     first screen's headline paints with the page instead of seconds later on a slow phone. */
+  /* Already on screen at load: it rises but never fades, so it paints with the first frame instead of waiting on the
+     scripts (an opacity fade only counts as painted once the main thread is free, which delays LCP). */
+  .js [data-reveal][data-shown] { opacity: 1; transform: none; animation: reveal-rise 0.8s var(--ease-reveal) var(--d, 0ms) backwards; }
+  @keyframes reveal-rise { from { transform: translate3d(0, 14px, 0); } }
 
   /* A photo rises into its frame from the bottom edge. The wipe takes a cover (the page's ink) off the photo rather
      than clipping the photo itself: a clipped image counts as off screen, so the browser wouldn't start loading it
@@ -252,7 +259,10 @@ body::after {
   .line > span { display: block; animation: line-up 1.2s var(--ease-out-quint) backwards; animation-delay: calc(var(--i, 0) * 110ms + 150ms); }
   @keyframes line-up { from { transform: translateY(105%); } }
 
-  .fade-late { animation: fade-up 1s var(--ease-out-quint) backwards; animation-delay: 0.75s; }
+  /* The hero's opening line settles in just after the headline. It rises but never fades: it is often the first
+     screen's largest text, and a fade from 0 would keep it from counting as painted until the scripts have run. */
+  .fade-late { animation: settle 0.9s var(--ease-out-quint) backwards; animation-delay: 0.3s; }
+  @keyframes settle { from { transform: translateY(12px); } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } }
 
   /* Hero light: the spotlight breathes very slowly. */
@@ -349,7 +359,7 @@ body::after {
     background-size: 260% 100%, 100% 100%;
     background-position: 100% 0, 0 0;
     background-repeat: no-repeat;
-    animation: hero-line-in 1.1s var(--ease-out-quint) backwards, hero-sheen 2.4s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+    animation: hero-line-in 1.1s var(--ease-out-quint) both, hero-sheen 2.4s cubic-bezier(0.45, 0, 0.2, 1) both;
     animation-delay: calc(0.1s + var(--j) * 0.14s), 1.2s;
   }
   @keyframes hero-sheen { to { background-position: 0% 0, 0 0; } }
@@ -396,12 +406,13 @@ body::after {
   .hero-depth { transform: translate3d(calc(var(--mx) * -12px), calc(var(--my) * -8px), 0); transition: opacity 1.6s var(--ease-out-quint), transform 1s var(--ease-out-quint); }
   .hero-depth-words { transform: translate3d(calc(var(--mx) * 18px), calc(var(--my) * 10px), 0); transition: transform 1s var(--ease-out-quint); }
 
-  /* The words arrive line by line out of a soft blur, from the first paint (no script needed, so the headline
-     shows as early as the page does). */
-  /* backwards, not both: once a line has landed its animation lets go, so Chrome drops the blur layer it needed (kept
-     alive, that layer drew a pale streak across the letters where the boxer's image begins). */
-  .hero-line { animation: hero-line-in 1.1s var(--ease-out-quint) backwards; animation-delay: calc(0.1s + var(--j) * 0.14s); }
-  @keyframes hero-line-in { from { opacity: 0; filter: blur(14px); transform: translateY(0.18em); } }
+  /* The words settle into place line by line from the first paint (no script needed). both, not backwards: if the
+     animation let go when it ended, Chrome would count the headline as painted a second time, seconds later, and
+     report that as the page's LCP. */
+  .hero-line { animation: hero-line-in 1.1s var(--ease-out-quint) both; animation-delay: calc(0.1s + var(--j) * 0.14s); }
+  /* A rise with no fade or blur: the headline is the first screen's largest text, so it must paint with the page (a
+     fade from 0 only counts once the scripts have run, and a blur is costly on a phone). */
+  @keyframes hero-line-in { from { transform: translateY(0.22em); } }
 
   /* ---------- Photographs: no frames ---------- */
   /* Every photo gets the same grade so stock, supplied and real photos sit together. */
@@ -599,8 +610,9 @@ html[data-chrome-hidden] .store-chips { transform: translateY(calc(-100% - 5.25r
 @media (hover: hover) and (pointer: fine) {
   .card:hover .card-img[data-pointer="in"] .card-tag { opacity: 1; transform: translate(var(--tx, 1rem), var(--ty, 1rem)) scale(1); }
   /* Spotlight: the product under the pointer stays lit, the rest of the row steps back. */
-  .spotlight .card { transition: opacity 0.45s var(--ease-out-quint), filter 0.45s var(--ease-out-quint); }
-  .spotlight:has(.card:hover) .card:not(:hover) { opacity: 0.35; filter: grayscale(0.7); }
+  /* Opacity only: a filter would repaint every photo card in the row each time the pointer crosses one. */
+  .spotlight .card { transition: opacity 0.45s var(--ease-out-quint); }
+  .spotlight:has(.card:hover) .card:not(:hover) { opacity: 0.32; }
 }
 /* The quick-add button sits over the cursor label's path, so the label steps aside when it is reached. */
 .card:has(button:hover) .card-tag { opacity: 0; }
@@ -967,6 +979,9 @@ dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
     transition: opacity 0.3s ease-out;
   }
   .site-header[data-scrolled="true"] .bar-edge { opacity: 1; }
+  /* Once the bar's own blur is behind them, the round buttons drop theirs: two stacked backdrop blurs would both be
+     redrawn on every frame of a scroll for no visible difference. */
+  @media (max-width: 63.99rem) { .site-header[data-scrolled="true"] :is(.glass-button, .bar-account) { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(40 40 44 / 0.78); } }
 
   /* Round glass buttons: Back in the bar, the sheets' close button. */
   .glass-button {

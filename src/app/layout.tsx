@@ -11,6 +11,8 @@ import { site } from "@/data/site";
 import { CartProvider } from "@/lib/cart";
 import "./globals.css";
 import { imgSrc } from "@/lib/img";
+import { programmes, runs } from "@/data/programmes";
+import { absolute, asset, BASE } from "@/lib/base";
 
 // One variable family: the width axis gives the condensed display cut and the normal body cut.
 const archivo = Archivo({
@@ -21,7 +23,7 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
+  metadataBase: new URL(`${BASE}/`, site.url),
   title: {
     default: "Boxing Gym Pretoria East (Lynnwood) | All Saints Boxing",
     template: "%s | All Saints Boxing",
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_ZA",
     siteName: site.shortName,
-    images: [{ url: imgSrc("hero-ring"), width: 2000, height: 1188, alt: "Boxing gloves hanging in a spotlit ring corner" }],
+    images: [{ url: absolute(imgSrc("hero-ring")), width: 2000, height: 1188, alt: "Boxing gloves hanging in a spotlit ring corner" }],
   },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
@@ -52,19 +54,38 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
+// The menu's Train rows, worked out here on the server so the programmes' data isn't shipped to every page.
+const trainRows = [
+  ...programmes.map((p) => ({ href: p.path, label: p.name, image: p.indexImage })),
+  { href: "/boxing-classes-pretoria/#runs", label: runs.name, image: runs.indexImage },
+];
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-ZA" className={archivo.variable} suppressHydrationWarning>
+    <html
+      lang="en-ZA"
+      className={archivo.variable}
+      // The film grain's address, here so it carries the GitHub Pages prefix (globals.css, body::after).
+      style={{ "--grain": `url(${asset("/brand/grain.png")})` } as React.CSSProperties}
+      suppressHydrationWarning
+    >
       <head>
         {/* Lets CSS hide scroll-reveal content only when JavaScript can reveal it again. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body>
         <CartProvider>
-          <SiteChrome />
+          <SiteChrome trainRows={trainRows} />
           <main id="main" tabIndex={-1} className="outline-none">
             {children}
           </main>
+          {/* Marks the reveals already on screen so they show with the first paint, not after hydration (globals.css). */}
+          <script
+            dangerouslySetInnerHTML={{
+              __html:
+                "(function(){var h=innerHeight;document.querySelectorAll('[data-reveal]').forEach(function(e){var r=e.getBoundingClientRect();if(r.top<h&&r.bottom>0)e.setAttribute('data-shown','')})})()",
+            }}
+          />
           <Footer />
           <CartDrawer />
           <Reveals />

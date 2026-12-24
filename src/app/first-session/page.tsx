@@ -46,19 +46,19 @@ export default function FirstSessionPage() {
       <PhotoBand name="first-session-band" alt="A coach adjusting a new member's guard in a misty teal-lit gym" position="50% 40%" />
 
       <section className="shell py-24 lg:py-32" aria-labelledby="before-title">
-        <h2 id="before-title" className="display display-md pb-10" data-reveal>Before you come</h2>
+        <h2 id="before-title" className="display display-md pb-10" data-reveal suppressHydrationWarning>Before you come</h2>
         <ApplySteps />
       </section>
 
       <section className="shell grid gap-10 border-t border-line py-20 lg:grid-cols-12 lg:py-28" aria-labelledby="bring-title">
-        <h2 id="bring-title" className="display display-md lg:col-span-4" data-reveal>What to bring</h2>
+        <h2 id="bring-title" className="display display-md lg:col-span-4" data-reveal suppressHydrationWarning>What to bring</h2>
         <div className="grid gap-6 lg:col-span-7 lg:col-start-6">
-          <ul className="grid gap-4 text-lg text-bone/85" data-reveal>
+          <ul className="grid gap-4 text-lg text-bone/85" data-reveal suppressHydrationWarning>
             {bring.map((b) => (
               <li key={b} className="border-b border-line pb-4">{b}</li>
             ))}
           </ul>
-          <p className="text-bone/75" data-reveal>
+          <p className="text-bone/75" data-reveal suppressHydrationWarning>
             No kit yet? <Link href="/store/gear/?type=gloves" className="link text-bone">Gloves</Link> and{" "}
             <Link href="/store/gear/?type=wraps" className="link text-bone">wraps</Link> can be ordered online and collected at the gym.
           </p>
@@ -66,8 +66,8 @@ export default function FirstSessionPage() {
       </section>
 
       <section className="shell grid gap-10 border-t border-line py-20 lg:grid-cols-12 lg:py-28" aria-labelledby="floor-title">
-        <h2 id="floor-title" className="display display-md lg:col-span-4" data-reveal>On the floor</h2>
-        <ul className="grid gap-4 text-lg text-bone/85 lg:col-span-7 lg:col-start-6" data-reveal>
+        <h2 id="floor-title" className="display display-md lg:col-span-4" data-reveal suppressHydrationWarning>On the floor</h2>
+        <ul className="grid gap-4 text-lg text-bone/85 lg:col-span-7 lg:col-start-6" data-reveal suppressHydrationWarning>
           {floor.map((f) => (
             <li key={f} className="border-b border-line pb-4">{f}</li>
           ))}
@@ -75,8 +75,8 @@ export default function FirstSessionPage() {
       </section>
 
       <section className="shell grid gap-10 border-t border-line py-20 lg:grid-cols-12 lg:py-28" aria-labelledby="contact-title">
-        <h2 id="contact-title" className="display display-md lg:col-span-4" data-reveal>Contact is earned</h2>
-        <div className="grid gap-5 text-lg text-bone/85 lg:col-span-7 lg:col-start-6" data-reveal>
+        <h2 id="contact-title" className="display display-md lg:col-span-4" data-reveal suppressHydrationWarning>Contact is earned</h2>
+        <div className="grid gap-5 text-lg text-bone/85 lg:col-span-7 lg:col-start-6" data-reveal suppressHydrationWarning>
           <p>
             Your first sessions are about stance, footwork, defence and the jab. Nobody spars until a coach says they&apos;re ready.
           </p>
@@ -88,8 +88,8 @@ export default function FirstSessionPage() {
       </section>
 
       <section className="shell grid gap-10 border-t border-line py-20 lg:grid-cols-12 lg:py-28" aria-labelledby="when-title">
-        <h2 id="when-title" className="display display-md lg:col-span-4" data-reveal>When</h2>
-        <div className="grid gap-5 text-lg text-bone/85 lg:col-span-7 lg:col-start-6" data-reveal>
+        <h2 id="when-title" className="display display-md lg:col-span-4" data-reveal suppressHydrationWarning>When</h2>
+        <div className="grid gap-5 text-lg text-bone/85 lg:col-span-7 lg:col-start-6" data-reveal suppressHydrationWarning>
           <p>
             Open {site.hours.open}–{site.hours.close} every day, with a class every hour. Booking is essential and classes are capped.
           </p>

@@ -27,6 +27,7 @@ import {
   type Design,
   type Look,
 } from "@/data/apparel";
+import { BASE } from "@/lib/base";
 import { useCart } from "@/lib/cart";
 import { zar } from "@/lib/format";
 
@@ -183,7 +184,7 @@ export function ApparelViewer({ range, ids, start: startAt }: { range: string; i
     }
     if (!d) return;
     const url = `${designPath(d)}${lookParams(look)}`;
-    if (url !== window.location.pathname + window.location.search) history.replaceState(history.state, "", url);
+    if (BASE + url !== window.location.pathname + window.location.search) history.replaceState(history.state, "", BASE + url);
   }, [d, look]);
 
   useEffect(() => {

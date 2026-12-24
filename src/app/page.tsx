@@ -67,15 +67,15 @@ export default function Home() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/70 to-transparent lg:hidden" />
         <div className="shell grid content-center gap-12 py-20 lg:min-h-[max(100svh,44rem)] lg:gap-14 lg:py-28">
           <div className="grid max-w-2xl gap-8">
-            <h2 id="manifesto-title" className="display display-xl" data-reveal>
+            <h2 id="manifesto-title" className="display display-xl" data-reveal suppressHydrationWarning>
               <span className="outline-type">Boxing.</span>
               <br />
               Nothing else.
             </h2>
-            <p className="lede max-w-lg" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
+            <p className="lede max-w-lg" data-reveal suppressHydrationWarning style={{ "--d": "120ms" } as React.CSSProperties}>
               Plenty of gyms sell boxing as a workout. We teach it as a sport: stance, feet, defence, the jab, and the patience to build on it.
             </p>
-            <p className="max-w-lg text-bone/75" data-reveal style={{ "--d": "200ms" } as React.CSSProperties}>
+            <p className="max-w-lg text-bone/75" data-reveal suppressHydrationWarning style={{ "--d": "200ms" } as React.CSSProperties}>
               Every class is booked and the numbers are capped, so a coach sees every member on the floor. That is why we take fewer people, and why we ask you to apply.
             </p>
           </div>
@@ -85,7 +85,7 @@ export default function Home() {
               <div
                 key={f.value}
                 className="grid grid-cols-[6.25rem_1fr] items-baseline gap-x-4 sm:grid-cols-1 sm:content-start sm:gap-2"
-                data-reveal
+                data-reveal suppressHydrationWarning
                 style={{ "--d": `${i * 100}ms` } as React.CSSProperties}
               >
                 <dt className="display tnum text-[1.75rem] leading-none text-gold sm:text-[clamp(2.4rem,4vw,3.4rem)]">{f.value}</dt>
@@ -123,7 +123,7 @@ export default function Home() {
           {/* Desktop: his name, story and record on the left; his portrait large on the right, standing on the section's
               bottom edge. Phones: name, story, record, then the portrait closing the section. */}
           <div className="shell grid lg:grid-cols-12 lg:gap-x-16">
-            <div className="grid content-center gap-8 pb-14 pt-20 lg:col-span-6 lg:py-32" data-reveal>
+            <div className="grid content-center gap-8 pb-14 pt-20 lg:col-span-6 lg:py-32" data-reveal suppressHydrationWarning>
               <h2 id="fighter-title" className="display display-xl">
                 <span className="gold-text">Nipho</span>
                 <br />
@@ -150,7 +150,7 @@ export default function Home() {
             </div>
             {/* His portrait's backdrop is the section's own coal (brand-source/originals/fighter-nipho-process.mjs), so he
                 stands in the section with no frame, shoulders on the bottom edge. */}
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-md self-end lg:col-span-6 lg:max-w-none lg:pt-16" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-md self-end lg:col-span-6 lg:max-w-none lg:pt-16" data-reveal suppressHydrationWarning style={{ "--d": "120ms" } as React.CSSProperties}>
               <Img name="fighter-nipho" alt="Portrait of Nipho Phungula" sizes="(min-width: 64rem) 44vw, 28rem" position="50% 100%" placeholder={false} />
             </div>
           </div>
@@ -163,10 +163,10 @@ export default function Home() {
       <section className="cv-auto shell border-t border-line py-20 lg:py-32" aria-labelledby="kit-title">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
             <div className="grid max-w-xl gap-4">
-              <h2 id="kit-title" className="display display-lg" data-reveal>Kit the coaches use</h2>
-              <p className="text-bone/75" data-reveal>Gloves, wraps, protection and the basics. Order online, collect at the gym.</p>
+              <h2 id="kit-title" className="display display-lg" data-reveal suppressHydrationWarning>Kit the coaches use</h2>
+              <p className="text-bone/75" data-reveal suppressHydrationWarning>Gloves, wraps, protection and the basics. Order online, collect at the gym.</p>
             </div>
-            <Link href="/store/" className="btn btn-line" data-reveal>See the store</Link>
+            <Link href="/store/" className="btn btn-line" data-reveal suppressHydrationWarning>See the store</Link>
           </div>
           <div className="grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-4">
             {featured.map((p) => (
@@ -200,13 +200,13 @@ export default function Home() {
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black to-transparent" />
           </div>
           <div className="grid gap-7 lg:order-1 lg:col-span-5">
-            <h2 id="apply-title" className="display max-w-[13ch] text-[clamp(2.1rem,4.1vw,3.9rem)]" data-reveal>
+            <h2 id="apply-title" className="display max-w-[13ch] text-[clamp(2.1rem,4.1vw,3.9rem)]" data-reveal suppressHydrationWarning>
               Ready to <span className="gold-text">commit?</span>
             </h2>
-            <p className="lede max-w-md text-bone/80" data-reveal>
+            <p className="lede max-w-md text-bone/80" data-reveal suppressHydrationWarning>
               Tell us who you are and why you want to box. A coach reads every application and replies personally.
             </p>
-            <div className="flex flex-wrap gap-3" data-reveal>
+            <div className="flex flex-wrap gap-3" data-reveal suppressHydrationWarning>
               <Link href="/apply/" className="btn btn-primary" data-apply-cta>Start your application</Link>
               <Link href="/contact/" className="btn btn-line">Ask a question</Link>
               <WhatsAppLink />

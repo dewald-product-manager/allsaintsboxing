@@ -39,16 +39,16 @@ export function ProgrammePage({ p }: { p: Programme }) {
       {/* What it is: one large statement across the page; under a hairline, the quieter detail and who it's for side by
           side, so the two columns start on the same line and nothing floats. */}
       <section className="shell py-24 lg:py-36">
-        <p className="intro-statement" data-reveal>{p.intro[0]}</p>
+        <p className="intro-statement" data-reveal suppressHydrationWarning>{p.intro[0]}</p>
         <div className="mt-14 grid gap-12 border-t border-line pt-10 lg:mt-20 lg:grid-cols-12 lg:gap-x-16 lg:pt-12">
           <div className="grid content-start gap-5 lg:col-span-5">
             {p.intro.slice(1).map((t, i) => (
-              <p key={i} className="max-w-lg text-bone/75" data-reveal style={{ "--d": `${i * 100}ms` } as React.CSSProperties}>
+              <p key={i} className="max-w-lg text-bone/75" data-reveal suppressHydrationWarning style={{ "--d": `${i * 100}ms` } as React.CSSProperties}>
                 {t}
               </p>
             ))}
           </div>
-          <div className="lg:col-span-6 lg:col-start-7" data-reveal style={{ "--d": "100ms" } as React.CSSProperties}>
+          <div className="lg:col-span-6 lg:col-start-7" data-reveal suppressHydrationWarning style={{ "--d": "100ms" } as React.CSSProperties}>
             <h2 className="mb-5 font-semibold text-gold">Who it&apos;s for</h2>
             <ul className="for-list">
               {p.forWho.map((w) => (
@@ -72,12 +72,12 @@ export function ProgrammePage({ p }: { p: Programme }) {
 
       <section className="border-y border-line wash py-24 lg:py-32" aria-labelledby="session-title">
         <div className="shell">
-          <h2 id="session-title" className="display display-lg mb-14" data-reveal>
+          <h2 id="session-title" className="display display-lg mb-14" data-reveal suppressHydrationWarning>
             {p.slug === "sparring" ? "How sparring works" : p.slug === "private" ? "How it works" : "A typical session"}
           </h2>
           <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {p.session.map((s, i) => (
-              <li key={s.title} className="grid content-start gap-3 border-t border-bone/25 pt-5" data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties}>
+              <li key={s.title} className="grid content-start gap-3 border-t border-bone/25 pt-5" data-reveal suppressHydrationWarning style={{ "--d": `${i * 80}ms` } as React.CSSProperties}>
                 <h3 className="display display-sm">{s.title}</h3>
                 <p className="text-bone/75">{s.body}</p>
               </li>
@@ -91,7 +91,7 @@ export function ProgrammePage({ p }: { p: Programme }) {
           <Img name={p.detailImage} alt={p.detailAlt} sizes="(min-width: 64rem) 62vw, 100vw" />
         </div>
         <div className="grid content-end gap-8 lg:col-span-4 lg:col-start-9">
-          <div data-reveal>
+          <div data-reveal suppressHydrationWarning>
             <h2 className="mb-5 font-semibold text-gold">When</h2>
             <ul className="grid gap-3">
               {p.when.map((w) => (
@@ -99,7 +99,7 @@ export function ProgrammePage({ p }: { p: Programme }) {
               ))}
             </ul>
           </div>
-          <p className="text-bone/75" data-reveal>
+          <p className="text-bone/75" data-reveal suppressHydrationWarning>
             {p.priceNote}{" "}
             <Link href="/membership/" className="link text-bone">See all prices</Link>
           </p>
@@ -169,7 +169,7 @@ export function PackagesTable() {
           </thead>
           <tbody>
             {packages.map((k) => (
-              <tr key={k.id} className="ledger-row-t" data-reveal>
+              <tr key={k.id} className="ledger-row-t" data-reveal suppressHydrationWarning>
                 <th scope="row" className="display ledger-term">
                   <span className="ledger-name">
                     {k.name}

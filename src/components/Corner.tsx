@@ -20,8 +20,8 @@ export function Corner() {
       </div>
       <div className="shell py-20 lg:py-40">
       <div className="grid gap-6 pb-14 lg:grid-cols-12 lg:items-end">
-        <h2 id="corner-title" className="display display-xl lg:col-span-6" data-reveal>Your corner</h2>
-        <p className="max-w-sm text-bone/75 lg:col-span-4 lg:col-start-9" data-reveal>
+        <h2 id="corner-title" className="display display-xl lg:col-span-6" data-reveal suppressHydrationWarning>Your corner</h2>
+        <p className="max-w-sm text-bone/75 lg:col-span-4 lg:col-start-9" data-reveal suppressHydrationWarning>
           The coaches who&rsquo;ll teach you, watch your rounds and tell you when you&rsquo;re ready to spar.
         </p>
       </div>
@@ -30,7 +30,7 @@ export function Corner() {
         // Two coaches take the right-hand side under the line beside the title; four fill the row.
         <ul className={`grid gap-8 sm:grid-cols-2 ${coaches.length > 2 ? "lg:grid-cols-4" : "lg:ml-auto lg:w-[58.333%]"}`}>
           {coaches.map((c) => (
-            <li key={c.name} className="grid content-start gap-4" data-reveal>
+            <li key={c.name} className="grid content-start gap-4" data-reveal suppressHydrationWarning>
               <div className="relative aspect-[4/5] overflow-hidden rounded-[3px] bg-steel" data-clip>
                 {c.photo ? (
                   <Img name={c.photo} alt={`${c.name}, ${c.role.toLowerCase()} at All Saints Boxing`} className="grade" sizes={coaches.length > 2 ? "(min-width: 64rem) 25vw, 50vw" : "(min-width: 64rem) 30vw, 50vw"} />
@@ -53,7 +53,7 @@ export function Corner() {
       {reviews.length > 0 && (
         <div className="mt-20 grid gap-10 border-t border-line pt-12 lg:grid-cols-12">
           {site.google && (
-            <p className="lg:col-span-3" data-reveal>
+            <p className="lg:col-span-3" data-reveal suppressHydrationWarning>
               <span className="display tnum block text-[clamp(3rem,5vw,4.5rem)] leading-none text-gold">{site.google.rating.toFixed(1)}</span>
               <span className="text-bone/75">
                 from {site.google.count} Google reviews.{" "}
@@ -63,7 +63,7 @@ export function Corner() {
           )}
           <ul className={`grid gap-10 sm:grid-cols-3 ${site.google ? "lg:col-span-9" : "lg:col-span-12"}`}>
             {reviews.map((r) => (
-              <li key={r.name} data-reveal>
+              <li key={r.name} data-reveal suppressHydrationWarning>
                 <blockquote className="grid gap-4">
                   <p className="text-lg text-bone">&ldquo;{r.quote}&rdquo;</p>
                   <footer className="text-mute">{r.name}, on Google</footer>

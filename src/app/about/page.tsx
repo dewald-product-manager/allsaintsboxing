@@ -57,8 +57,8 @@ export default function AboutPage() {
       <section className="shell py-24 lg:py-40" aria-labelledby="believe-title">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-16">
           <div className="grid content-start gap-5 lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-            <h2 id="believe-title" className="display display-lg" data-reveal>What we hold to</h2>
-            <p className="max-w-xs text-bone/75" data-reveal>Four things that don&rsquo;t change, whoever walks through the door.</p>
+            <h2 id="believe-title" className="display display-lg" data-reveal suppressHydrationWarning>What we hold to</h2>
+            <p className="max-w-xs text-bone/75" data-reveal suppressHydrationWarning>Four things that don&rsquo;t change, whoever walks through the door.</p>
           </div>
           <ol className="grid lg:col-span-8">
             {beliefs.map((x) => (
@@ -83,12 +83,12 @@ export default function AboutPage() {
         </div>
         <div className="shell py-20 lg:py-40">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-            <h2 id="getup-title" className="display display-xl lg:col-span-8" data-reveal>
+            <h2 id="getup-title" className="display display-xl lg:col-span-8" data-reveal suppressHydrationWarning>
               Champions are
               <br />
               <span className="gold-text">made here</span>
             </h2>
-            <p className="max-w-sm text-bone/75 lg:col-span-4 lg:col-start-9" data-reveal>
+            <p className="max-w-sm text-bone/75 lg:col-span-4 lg:col-start-9" data-reveal suppressHydrationWarning>
               Everyone goes down: in sparring, in a hard week, in the last round when your legs have gone. What boxing teaches is the
               getting up. Then you&rsquo;re back tomorrow, and you go again.
             </p>

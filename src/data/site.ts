@@ -5,7 +5,8 @@
 export const site = {
   name: "All Saints Boxing Academy",
   shortName: "All Saints Boxing",
-  url: "https://allsaintsboxing.co.za", // TODO: confirm the domain before launch
+  // The address the site is reached at, for links shared off the site. A GitHub Pages build sets its own (pages.yml).
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://allsaintsboxing.co.za", // TODO: confirm the domain before launch
   registration: "2021/735803/07",
   locality: "Lynnwood",
   city: "Pretoria",

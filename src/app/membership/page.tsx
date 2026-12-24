@@ -35,7 +35,7 @@ export default function MembershipPage() {
             <article
               key={p.id}
               className={`grid content-between gap-14 p-8 lg:p-10 ${i === 1 ? "bg-steel" : "bg-ink"}`}
-              data-reveal
+              data-reveal suppressHydrationWarning
               style={{ "--d": `${i * 90}ms` } as React.CSSProperties}
             >
               <div className="grid gap-3">

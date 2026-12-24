@@ -49,12 +49,19 @@ export function ProductGallery({ product }: { product: Product }) {
     }
   };
 
+  // Once a frame at most, however many scroll events a swipe sends.
+  const frame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const onScroll = () => {
-    const el = track.current;
-    const slide = el?.firstElementChild as HTMLElement | null;
-    if (!el || !slide || el.scrollWidth <= el.clientWidth) return;
-    const step = slide.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0");
-    setAt(Math.min(count - 1, Math.round(el.scrollLeft / step)));
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const el = track.current;
+      const slide = el?.firstElementChild as HTMLElement | null;
+      if (!el || !slide || el.scrollWidth <= el.clientWidth) return;
+      const step = slide.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0");
+      setAt(Math.min(count - 1, Math.round(el.scrollLeft / step)));
+    });
   };
 
   return (

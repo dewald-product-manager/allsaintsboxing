@@ -19,6 +19,6 @@
     "not_found_handling": "404-page",
     // The Worker runs first for pages (to add security headers), the API and /audio/ (answered in byte ranges, which
     // Safari needs to play it); static files skip it.
-    "run_worker_first": ["/*", "!/_next/static/*", "!/images/*", "!/brand/*", "!/icons/*"]
+    "run_worker_first": ["/*", "!/_next/static/*", "!/images/*", "!/apparel/*", "!/brand/*", "!/icons/*"]
   }
 }

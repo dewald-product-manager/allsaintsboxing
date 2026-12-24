@@ -54,7 +54,7 @@ export function useSheetDrag(ref: React.RefObject<HTMLDialogElement | null>, onD
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    let startY = 0, lastY = 0, lastT = 0, velocity = 0, offset = 0, openedAt = 0, scrolledAt = 0;
+    let startY = 0, height = 0, lastY = 0, lastT = 0, velocity = 0, offset = 0, openedAt = 0, scrolledAt = 0;
     let state: "idle" | "maybe" | "drag" = "idle";
     let scroller: HTMLElement | null = null;
 
@@ -94,6 +94,7 @@ export function useSheetDrag(ref: React.RefObject<HTMLDialogElement | null>, onD
         if (dy < 10) return;
         state = "drag";
         startY = y;
+        height = d.offsetHeight; // read once: reading it on every move would force a style recalc per frame
         d.dataset.dragging = "";
       }
       e.preventDefault();
@@ -101,7 +102,7 @@ export function useSheetDrag(ref: React.RefObject<HTMLDialogElement | null>, onD
       // Down follows the finger; up gives a few pixels and stiffens, as a native sheet does at its top detent.
       offset = raw >= 0 ? raw : -Math.max(0, 8 * (Math.log(-raw + 1) - 2));
       d.style.translate = `0 ${offset}px`;
-      d.style.setProperty("--drag", String(Math.min(1, offset / d.offsetHeight)));
+      d.style.setProperty("--drag", String(Math.min(1, offset / height)));
       const dt = e.timeStamp - lastT;
       if (dt > 0) velocity = 0.7 * ((y - lastY) / dt) + 0.3 * velocity;
       lastY = y;
@@ -115,7 +116,7 @@ export function useSheetDrag(ref: React.RefObject<HTMLDialogElement | null>, onD
       }
       state = "idle";
       delete d.dataset.dragging;
-      if (offset > d.offsetHeight * 0.25 || velocity > 0.4) {
+      if (offset > height * 0.25 || velocity > 0.4) {
         onDismiss();
       } else {
         d.dataset.settling = "";

@@ -21,9 +21,9 @@ export function Ledger({ id, title, intro, aside, className = "", children }: Pr
     <section className={`py-24 lg:py-36 ${className}`} aria-labelledby={id}>
       <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-x-16">
         <div className="grid content-start gap-5 lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-          <h2 id={id} className="display display-lg" data-reveal>{title}</h2>
-          {intro && <p className="max-w-xs text-bone/75" data-reveal>{intro}</p>}
-          {aside && <div className="grid justify-items-start gap-3" data-reveal>{aside}</div>}
+          <h2 id={id} className="display display-lg" data-reveal suppressHydrationWarning>{title}</h2>
+          {intro && <p className="max-w-xs text-bone/75" data-reveal suppressHydrationWarning>{intro}</p>}
+          {aside && <div className="grid justify-items-start gap-3" data-reveal suppressHydrationWarning>{aside}</div>}
         </div>
         <div className="lg:col-span-8">{children}</div>
       </div>
@@ -36,7 +36,7 @@ export function LedgerRows({ rows }: { rows: { term: string; body: ReactNode }[]
   return (
     <dl className="ledger">
       {rows.map((r, i) => (
-        <div key={r.term} className="ledger-row" data-reveal style={{ "--d": `${(i % 6) * 60}ms` } as React.CSSProperties}>
+        <div key={r.term} className="ledger-row" data-reveal suppressHydrationWarning style={{ "--d": `${(i % 6) * 60}ms` } as React.CSSProperties}>
           <dt className="display ledger-term">
             {r.term}
             <span aria-hidden className="ledger-fill">{r.term}</span>

@@ -2,13 +2,14 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { asset } from "@/lib/base";
 
 // The club's theme, "Get Up", mastered for the site (about -16.5 LUFS, peaks under -1 dBTP, no tags). The same master
 // twice: AAC first, which every current browser plays, then Opus for the few that can't. The hash in the names changes
 // with the files, so the Worker can let browsers keep them for a year.
 const SOURCES: [src: string, type: string][] = [
-  ["/audio/get-up.ad307982.m4a", 'audio/mp4; codecs="mp4a.40.2"'],
-  ["/audio/get-up.ad307982.webm", 'audio/webm; codecs="opus"'],
+  [asset("/audio/get-up.ad307982.m4a"), 'audio/mp4; codecs="mp4a.40.2"'],
+  [asset("/audio/get-up.ad307982.webm"), 'audio/webm; codecs="opus"'],
 ];
 const TITLE = "Get Up";
 const LENGTH = 99.4; // seconds, until the file reports its own
@@ -245,7 +246,7 @@ function createPlayer(report: (s: State) => void, changed: () => void): Player {
     ms.metadata = new MediaMetadata({
       title: TITLE,
       artist: "All Saints Boxing",
-      artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
+      artwork: [{ src: asset("/icons/icon-512.png"), sizes: "512x512", type: "image/png" }],
     });
     const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
       ["play", () => play()],
@@ -384,6 +385,9 @@ type EqParts = {
 };
 
 const IDLE_MS = 1000 / 30; // waiting, the bars step a pixel at a time, slowly: 30 frames a second show every step
+// Waiting, the bars breathe for a while after anything happens (load, scroll, hover, invite) and then hold still:
+// a canvas redrawing 30 times a second for ever keeps the masked, blended hero recompositing on every frame.
+const IDLE_FOR = 8000;
 const STILL_MS = 250; // reduced motion while the song plays: only the gold and the clock move
 
 /**
@@ -405,6 +409,7 @@ function createEqualizer(o: EqParts): Eq | null {
   let away = false;
   let raf = 0;
   let timer = 0;
+  let idleUntil = 0;
   let where = 0;
   let last = 0;
   // Layout, in device pixels.
@@ -718,10 +723,11 @@ function createEqualizer(o: EqParts): Eq | null {
       bassFast > 0.01;
     if ((flowing && !still) || settling) raf = requestAnimationFrame(frame);
     else if (flowing) wait(STILL_MS);
-    else if (visible && !still) wait(IDLE_MS);
+    else if (visible && !still && performance.now() < idleUntil) wait(IDLE_MS);
   };
 
   const kick = () => {
+    idleUntil = performance.now() + IDLE_FOR;
     if (raf) return;
     if (timer) {
       clearTimeout(timer);
@@ -776,7 +782,9 @@ function createEqualizer(o: EqParts): Eq | null {
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize);
-  kick();
+  // The bars are drawn still above; they start moving once the page has loaded, not while it is still arriving.
+  if (document.readyState === "complete") kick();
+  else window.addEventListener("load", kick, { once: true });
 
   return {
     kick,
@@ -793,6 +801,7 @@ function createEqualizer(o: EqParts): Eq | null {
       kick();
     },
     dispose() {
+      window.removeEventListener("load", kick);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(where);
       clearTimeout(timer);

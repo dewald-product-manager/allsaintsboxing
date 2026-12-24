@@ -10,6 +10,7 @@ import { productBySlug } from "@/data/products";
 import { JsonLd } from "@/lib/jsonld";
 import { productJsonLd } from "@/lib/schema";
 import { zar } from "@/lib/format";
+import { absolute } from "@/lib/base";
 
 export const dynamicParams = false;
 
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/store/apparel/[ra
     title: `${d.name} Tee, ${zar(garments.tee.price)}`,
     description: `${d.name}, from the ${r.name} range: ${r.line} On tees, hoodies, shorts and trousers, men's and women's. Collect in Lynnwood, Pretoria, or have it couriered.`.slice(0, 158),
     alternates: { canonical: designPath(d) },
-    openGraph: art ? { images: [artSrc(art, 1000, "webp")] } : undefined,
+    openGraph: art ? { images: [absolute(artSrc(art, 1000, "webp"))] } : undefined,
   };
 }
 

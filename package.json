@@ -9,7 +9,8 @@
     "images": "node scripts/process-images.mjs",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "images:optimize": "node scripts/optimize-images.mjs"
+    "images:optimize": "node scripts/optimize-images.mjs",
+    "build:pages": "next build && node scripts/fix-export-segments.mjs"
   },
   "dependencies": {
     "lenis": "^1.3.32",

@@ -17,7 +17,7 @@ export function ApplySteps({ className = "", stack = false }: { className?: stri
     return (
       <ol className={`apply-stack ${className}`} aria-label="How joining works">
         {applySteps.map((s, i) => (
-          <li key={s.t} data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties}>
+          <li key={s.t} data-reveal suppressHydrationWarning style={{ "--d": `${i * 80}ms` } as React.CSSProperties}>
             <h3 className="text-lg font-semibold text-bone">{s.t}</h3>
             <p className="text-bone/70">{s.b}</p>
           </li>
@@ -27,7 +27,7 @@ export function ApplySteps({ className = "", stack = false }: { className?: stri
   return (
     <ol className={`grid gap-x-8 gap-y-8 border-t border-line pt-10 sm:grid-cols-2 lg:grid-cols-4 ${className}`} aria-label="How joining works">
       {applySteps.map((s, i) => (
-        <li key={s.t} className="grid content-start gap-2" data-reveal style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
+        <li key={s.t} className="grid content-start gap-2" data-reveal suppressHydrationWarning style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
           <h3 className="font-semibold text-bone">{s.t}</h3>
           <p className="text-bone/70">{s.b}</p>
         </li>

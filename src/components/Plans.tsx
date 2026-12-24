@@ -18,7 +18,7 @@ export function Plans() {
       />
       <ul className="border-t border-line">
         {plans.map((p, i) => (
-          <li key={p.id} className="plan-row" data-reveal style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
+          <li key={p.id} className="plan-row" data-reveal suppressHydrationWarning style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
             <h3 className="display ledger-term">
               {p.name}
               <span aria-hidden className="ledger-fill">{p.name}</span>

@@ -3,6 +3,7 @@
 // placeholder colour, and a content hash. The hash goes on every URL, so public/_headers can let browsers keep the
 // files for a year and a replaced photo still shows at once.
 import manifest from "@/data/images.json";
+import { BASE } from "./base";
 
 type Widths = Partial<Record<Size, number>>;
 type Entry = { w: Widths; r: number; c: string; v: string; cut?: { w: Widths; v: string } };
@@ -12,7 +13,7 @@ const photos = manifest as Record<string, Entry>;
 const entry = (name: string) => photos[name] as Entry | undefined;
 
 const url = (name: string, size: string, ext: "webp" | "avif", v?: string) =>
-  `/images/${name}-${size}.${ext}${v ? `?v=${v}` : ""}`;
+  `${BASE}/images/${name}-${size}.${ext}${v ? `?v=${v}` : ""}`;
 
 /** The largest size at or below the one asked for (a photo may not have every size). */
 function pick(w: Widths, want: Size): Size {
@@ -24,7 +25,7 @@ function pick(w: Widths, want: Size): Size {
 /** One URL, for places that need a single file (Open Graph, structured data). WebP, which every scraper reads. */
 export function imgSrc(name: string, size: Size = "lg") {
   const e = entry(name);
-  if (!e) return `/images/${name}-${size}.webp`;
+  if (!e) return `${BASE}/images/${name}-${size}.webp`;
   return url(name, pick(e.w, size), "webp", e.v);
 }
 

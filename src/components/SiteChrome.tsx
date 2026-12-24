@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Menu, ShoppingBag, UserRound, X } from "lucide-react";
 import { nav, site } from "@/data/site";
-import { programmes, runs } from "@/data/programmes";
+import { asset } from "@/lib/base";
 import { useCart } from "@/lib/cart";
 import { isFlow, isRootScreen, parentOf, titleFor } from "@/lib/nav";
 import { closeSheet, sheetHistory, useSheetDrag } from "@/lib/sheet";
@@ -30,11 +30,9 @@ const menuLinks = [
   { href: "/contact/", label: "Contact" },
 ];
 
-// The phone's menu sheet: the same places, grouped the way a native app's settings list is.
-const trainRows = [
-  ...programmes.map((p) => ({ href: p.path, label: p.name, image: p.indexImage })),
-  { href: "/boxing-classes-pretoria/#runs", label: runs.name, image: runs.indexImage },
-];
+// The phone's menu sheet: the same places, grouped the way a native app's settings list is. The Train rows come from
+// the layout (programmeRows), so the programmes' full copy stays on the server instead of in every page's script.
+export type MenuRow = { href: string; label: string; image?: string };
 const joinRows = [
   { href: "/membership/", label: "Membership and prices" },
   { href: "/first-session/", label: "Your first session" },
@@ -54,7 +52,7 @@ const navStore = nav[storeAt];
 const navBefore = nav.slice(0, storeAt);
 const navAfter = nav.slice(storeAt + 1);
 
-export function SiteChrome() {
+export function SiteChrome({ trainRows }: { trainRows: MenuRow[] }) {
   const pathname = usePathname();
   const menuRef = useRef<HTMLDialogElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -294,8 +292,7 @@ export function SiteChrome() {
               </Link>
             )}
             {/* A plain link on purpose: a full page load, so the logo always lands on a fresh home page. */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/" className={`${back ? "hidden lg:flex" : "flex"} shrink-0 items-center`} aria-label="All Saints Boxing, home">
+            <a href={asset("/")} className={`${back ? "hidden lg:flex" : "flex"} shrink-0 items-center`} aria-label="All Saints Boxing, home">
               <LogoHeader id="logo-header" />
             </a>
           </div>
@@ -446,7 +443,7 @@ export function SiteChrome() {
 }
 
 /** One group of rows in the phone's menu: a rounded card with hairlines between rows, like a native settings list. */
-function MenuGroup({ title, rows }: { title: string; rows: { href: string; label: string; image?: string }[] }) {
+function MenuGroup({ title, rows }: { title: string; rows: MenuRow[] }) {
   return (
     <section className="grid gap-2" aria-label={title}>
       <h3 className="px-1 text-[0.95rem] font-semibold text-mute">{title}</h3>

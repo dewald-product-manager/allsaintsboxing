@@ -62,23 +62,23 @@ export function Schedule() {
     <section id="schedule" className="cv-auto shell scroll-mt-24 py-20 lg:py-40 [contain-intrinsic-size:auto_1300px]" aria-labelledby="day-title">
       <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
         <div className="grid content-start gap-6 lg:col-span-5">
-          <h2 id="day-title" className="display display-xl tnum" aria-label={`Open ${site.hours.open} to ${site.hours.close}, every day`} data-reveal>
+          <h2 id="day-title" className="display display-xl tnum" aria-label={`Open ${site.hours.open} to ${site.hours.close}, every day`} data-reveal suppressHydrationWarning>
             {site.hours.open}
             <span className="text-mute">–</span>
             <span className="lg:block">{site.hours.close}</span>
           </h2>
-          <p className="lede max-w-md" data-reveal>
+          <p className="lede max-w-md" data-reveal suppressHydrationWarning>
             A coached class every hour, on the half hour. Every day of the week.
           </p>
-          <p className="max-w-md text-bone/75" data-reveal>
+          <p className="max-w-md text-bone/75" data-reveal suppressHydrationWarning>
             Book your slot ahead and turn up ready to work. Before work, at lunch or after hours, there&rsquo;s a class that fits.
           </p>
-          <Link href="/boxing-classes-pretoria/" className="link justify-self-start text-bone" data-reveal>
+          <Link href="/boxing-classes-pretoria/" className="link justify-self-start text-bone" data-reveal suppressHydrationWarning>
             How classes work
           </Link>
         </div>
 
-        <div className="sched lg:col-span-7" data-reveal>
+        <div className="sched lg:col-span-7" data-reveal suppressHydrationWarning>
           <p className="flex min-h-6 items-center gap-2.5 text-[0.92rem] font-semibold">
             <span className="relative grid h-2.5 w-2.5 place-items-center" aria-hidden>
               {s?.open && <span className="live-ping absolute inset-0 rounded-full bg-gold" />}

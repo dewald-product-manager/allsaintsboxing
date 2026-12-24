@@ -3,11 +3,12 @@ import { programmes } from "@/data/programmes";
 import { designPath, designs, designsIn, rangePath, ranges } from "@/data/apparel";
 import { categories, productPath, products } from "@/data/products";
 import { site } from "@/data/site";
+import { BASE } from "@/lib/base";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const u = (path: string, priority: number) => ({ url: new URL(path, site.url).toString(), priority });
+  const u = (path: string, priority: number) => ({ url: new URL(BASE + path, site.url).toString(), priority });
   return [
     u("/", 1),
     u("/train/", 0.8),

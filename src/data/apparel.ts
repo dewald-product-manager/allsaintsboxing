@@ -6,6 +6,7 @@
 // files in public/apparel/mockups/). Within a set the model, the garment and the light are the same for every design,
 // so going from one design to the next changes only the print. The design artwork on its own (public/apparel/, from
 // scripts/import-apparel.mjs) is used where the design is shown by itself: banners and the viewer's picker.
+import { BASE } from "@/lib/base";
 import designData from "./apparel-designs.json";
 import mockData from "./apparel-mockups.json";
 
@@ -153,11 +154,11 @@ export function lookParams(l: Partial<Look>) {
 // The version in each address changes with the photographs, so public/_headers lets browsers keep them for a year.
 /** A design's mockup in a look: 600 or 1200 pixels wide, 4:5. AVIF, with a 600 WebP for browsers without it. */
 export const mockSrc = (d: Design, l: Look, w: 600 | 1200 = 1200, ext: "avif" | "webp" = "avif") =>
-  `/apparel/mockups/${l.fit}/${lookKey(l)}/${d.id.toLowerCase()}-${w}.${ext}?v=${mockSets[d.range]?.v ?? "0"}`;
+  `${BASE}/apparel/mockups/${l.fit}/${lookKey(l)}/${d.id.toLowerCase()}-${w}.${ext}?v=${mockSets[d.range]?.v ?? "0"}`;
 export const mockSet = (d: Design, l: Look) => `${mockSrc(d, l, 600)} 600w, ${mockSrc(d, l, 1200)} 1200w`;
 
 /** A design's artwork, trimmed, on a transparent ground: 480 or 1000 pixels wide. */
-export const artSrc = (a: { file: string; v: string }, w: 480 | 1000 = 1000, ext: "avif" | "webp" = "avif") => `/apparel/${a.file}-${w}.${ext}?v=${a.v}`;
+export const artSrc = (a: { file: string; v: string }, w: 480 | 1000 = 1000, ext: "avif" | "webp" = "avif") => `${BASE}/apparel/${a.file}-${w}.${ext}?v=${a.v}`;
 export const artSet = (a: { file: string; v: string }, ext: "avif" | "webp") => `${artSrc(a, 480, ext)} 480w, ${artSrc(a, 1000, ext)} 1000w`;
 
 // ---------- Orders ----------

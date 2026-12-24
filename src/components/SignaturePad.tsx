@@ -8,10 +8,23 @@ export function SignaturePad({ onChange }: { onChange: (dataUrl: string) => void
   const drawing = useRef(false);
   const [empty, setEmpty] = useState(true);
 
+  // Sized to its box at the screen's pixel density. Refitted only when its width changes (rotation, a resized
+  // window): the phone keyboard opening or the address bar folding away must never wipe a signature. A refit keeps
+  // what was drawn by copying it across.
   useEffect(() => {
     const c = canvas.current!;
+    let width = 0;
     const fit = () => {
       const r = c.getBoundingClientRect();
+      if (!r.width || Math.round(r.width) === width) return;
+      width = Math.round(r.width);
+      let keep: HTMLCanvasElement | null = null;
+      if (c.width && c.height) {
+        keep = document.createElement("canvas");
+        keep.width = c.width;
+        keep.height = c.height;
+        keep.getContext("2d")!.drawImage(c, 0, 0);
+      }
       const dpr = window.devicePixelRatio || 1;
       c.width = r.width * dpr;
       c.height = r.height * dpr;
@@ -21,13 +34,13 @@ export function SignaturePad({ onChange }: { onChange: (dataUrl: string) => void
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.strokeStyle = "#ece8df";
-      setEmpty(true);
-      onChange("");
+      if (keep) ctx.drawImage(keep, 0, 0, r.width, r.height);
     };
     fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, [onChange]);
+    const ro = new ResizeObserver(fit);
+    ro.observe(c);
+    return () => ro.disconnect();
+  }, []);
 
   const pos = (e: React.PointerEvent) => {
     const r = canvas.current!.getBoundingClientRect();

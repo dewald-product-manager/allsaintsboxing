@@ -45,10 +45,10 @@ export function RoomSequence() {
   return (
     <section className="cv-auto shell py-20 lg:py-40 [contain-intrinsic-size:auto_1800px]" aria-labelledby="room-title">
       <div className="grid gap-6 pb-16 lg:grid-cols-12 lg:items-end lg:gap-8 lg:pb-20">
-        <h2 id="room-title" className="display display-xl lg:col-span-6" data-reveal>
+        <h2 id="room-title" className="display display-xl lg:col-span-6" data-reveal suppressHydrationWarning>
           The room
         </h2>
-        <p className="max-w-sm text-bone/75 lg:col-span-4 lg:col-start-9" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
+        <p className="max-w-sm text-bone/75 lg:col-span-4 lg:col-start-9" data-reveal suppressHydrationWarning style={{ "--d": "120ms" } as React.CSSProperties}>
           These are our members, in our gym. Bags, a ring, and a coach on the floor for every class.
         </p>
       </div>
@@ -59,7 +59,7 @@ export function RoomSequence() {
             <div className={`relative ${s.aspect} overflow-hidden rounded-[3px] bg-steel`} data-clip style={{ "--d": `${i * 160}ms` } as React.CSSProperties}>
               <Img name={s.image} alt={s.alt} position={s.pos} className="grade" sizes="(min-width: 64rem) 45vw, 100vw" />
             </div>
-            <figcaption className="grid max-w-xs gap-1.5" data-reveal style={{ "--d": `${i * 160 + 250}ms` } as React.CSSProperties}>
+            <figcaption className="grid max-w-xs gap-1.5" data-reveal suppressHydrationWarning style={{ "--d": `${i * 160 + 250}ms` } as React.CSSProperties}>
               <span className="font-semibold text-gold">{s.title}</span>
               <span className="text-bone/75">{s.body}</span>
             </figcaption>

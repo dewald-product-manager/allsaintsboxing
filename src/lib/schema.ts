@@ -5,8 +5,9 @@ import { programmes } from "@/data/programmes";
 import { categoryBySlug, productPath, shipping, type Product } from "@/data/products";
 import { imgSrc } from "@/lib/img";
 import { productShots } from "@/lib/product-shots";
+import { BASE } from "@/lib/base";
 
-const abs = (path: string) => new URL(path, site.url).toString();
+const abs = (path: string) => (/^https?:/.test(path) ? path : new URL(path.startsWith(BASE + "/") ? path : BASE + path, site.url).toString());
 export const GYM_ID = abs("/#gym");
 
 export function gymJsonLd() {

@@ -39,7 +39,7 @@ export function StatueWarp() {
     let ready: Promise<void> | null = null, alive = true;
     let tx = 0, ty = 0, mx = 0, my = 0, amp = 0, target = 0, raf = 0, last = 0, hold = 0;
 
-    const init = () => {
+    const init = (src: TexImageSource) => {
       const c = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: false, antialias: false });
       if (!c) return;
       const sh = (t: number, src: string) => {
@@ -63,7 +63,7 @@ export function StatueWarp() {
       c.vertexAttribPointer(al, 2, c.FLOAT, false, 0, 0);
       c.activeTexture(c.TEXTURE0);
       c.bindTexture(c.TEXTURE_2D, c.createTexture());
-      c.texImage2D(c.TEXTURE_2D, 0, c.RGBA, c.RGBA, c.UNSIGNED_BYTE, img);
+      c.texImage2D(c.TEXTURE_2D, 0, c.RGBA, c.RGBA, c.UNSIGNED_BYTE, src);
       c.generateMipmap(c.TEXTURE_2D);
       c.texParameteri(c.TEXTURE_2D, c.TEXTURE_MIN_FILTER, c.LINEAR_MIPMAP_LINEAR);
       c.texParameteri(c.TEXTURE_2D, c.TEXTURE_MAG_FILTER, c.LINEAR);
@@ -110,13 +110,23 @@ export function StatueWarp() {
             img.addEventListener("load", () => ok(), { once: true });
             img.addEventListener("error", () => ok(), { once: true });
           });
-      ready = loaded.then(() => {
+      ready = loaded.then(async () => {
+        if (!alive) return;
+        // Decoded and scaled off the main thread to the size it is drawn at, so the texture upload is small and quick
+        // instead of a long task in the middle of a scroll.
+        const nw = img.naturalWidth, nh = img.naturalHeight;
+        const want = nw ? Math.round(nw * Math.max(host.clientWidth / nw, host.clientHeight / nh) * Math.min(window.devicePixelRatio || 1, fine ? 2 : 3)) : 0;
+        const bmp =
+          typeof createImageBitmap === "function" && want && nw > want
+            ? await createImageBitmap(img, { resizeWidth: want, resizeQuality: "high" }).catch(() => null)
+            : null;
         if (!alive) return;
         try {
-          init();
+          init(bmp ?? img);
         } catch {
           gl = null;
         }
+        bmp?.close();
       });
       return ready;
     };
@@ -191,7 +201,9 @@ export function StatueWarp() {
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
-        start();
+        // In a quiet moment, not in the frame the section scrolls into view.
+        if ("requestIdleCallback" in window) requestIdleCallback(() => start(), { timeout: 1500 });
+        else start();
       },
       { rootMargin: "300px 0px" },
     );
@@ -207,7 +219,7 @@ export function StatueWarp() {
       gl = null;
       cv.removeAttribute("data-ready");
     };
-    const restored = () => init();
+    const restored = () => init(img);
     cv.addEventListener("webglcontextlost", lost);
     cv.addEventListener("webglcontextrestored", restored);
     return () => {

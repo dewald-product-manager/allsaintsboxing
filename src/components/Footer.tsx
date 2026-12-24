@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/data/site";
+import { asset } from "@/lib/base";
 import { categories } from "@/data/products";
 import { LogoFull } from "./Logo";
 import { Mail, Phone } from "lucide-react";
@@ -28,8 +29,7 @@ export function Footer() {
       <div className="grid gap-14 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div className="grid content-start gap-6">
           {/* A plain link on purpose: a full page load, so the logo always lands on a fresh home page. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" className="justify-self-start rounded-sm">
+          <a href={asset("/")} className="justify-self-start rounded-sm">
             <LogoFull id="logo-footer" className="logo-glow-strong" />
           </a>
           <p className="max-w-sm text-bone/75">

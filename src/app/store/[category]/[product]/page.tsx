@@ -14,6 +14,7 @@ import { imgSrc } from "@/lib/img";
 import { JsonLd } from "@/lib/jsonld";
 import { productShots } from "@/lib/product-shots";
 import { productJsonLd } from "@/lib/schema";
+import { absolute } from "@/lib/base";
 
 export const dynamicParams = false;
 
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/store/[category]/
     title: `${p.name}, ${zar(p.price)}`,
     description: `${p.short} ${p.description[0]}`.slice(0, 158),
     alternates: { canonical: productPath(p) },
-    openGraph: shot ? { images: [imgSrc(shot.name)] } : undefined,
+    openGraph: shot ? { images: [absolute(imgSrc(shot.name))] } : undefined,
   };
 }
 
