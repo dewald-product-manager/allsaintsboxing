@@ -1,0 +1,1437 @@
+[
+ {
+  "id": "AS-01",
+  "slug": "all-saints-boxing",
+  "name": "All Saints Boxing",
+  "range": "core",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "as-01",
+    "r": 2.9162,
+    "v": "01fdd16d",
+    "ink": "light"
+   }
+  }
+ },
+ {
+  "id": "AS-02",
+  "slug": "train-with-purpose",
+  "name": "Train with Purpose",
+  "range": "core",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "as-02",
+    "r": 2.4302,
+    "v": "aa785c13",
+    "ink": "light"
+   }
+  }
+ },
+ {
+  "id": "AS-03",
+  "slug": "the-sweet-science",
+  "name": "The Sweet Science",
+  "range": "core",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "as-03",
+    "r": 2.3845,
+    "v": "5f83ecbf",
+    "ink": "light"
+   }
+  }
+ },
+ {
+  "id": "AS-04",
+  "slug": "built-by-discipline",
+  "name": "Built by Discipline",
+  "range": "core",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "as-04",
+    "r": 2.9358,
+    "v": "8ff53d52",
+    "ink": "light"
+   }
+  }
+ },
+ {
+  "id": "AS-05",
+  "slug": "focus",
+  "name": "Focus",
+  "range": "core",
+  "held": false,
+  "art": {
+   "dark": {
+    "file": "as-05-dark",
+    "r": 1.8145,
+    "v": "db9c2ef7"
+   },
+   "light": {
+    "file": "as-05-light",
+    "r": 1.8145,
+    "v": "c5330461"
+   }
+  }
+ },
+ {
+  "id": "AS-06",
+  "slug": "technique",
+  "name": "Technique",
+  "range": "core",
+  "held": false,
+  "art": {
+   "dark": {
+    "file": "as-06-dark",
+    "r": 2.7574,
+    "v": "dddf574a"
+   },
+   "light": {
+    "file": "as-06-light",
+    "r": 2.7574,
+    "v": "720c0495"
+   }
+  }
+ },
+ {
+  "id": "AS-07",
+  "slug": "discipline",
+  "name": "Discipline",
+  "range": "core",
+  "held": false,
+  "art": {
+   "dark": {
+    "file": "as-07-dark",
+    "r": 2.7438,
+    "v": "329a5cec"
+   },
+   "light": {
+    "file": "as-07-light",
+    "r": 2.7438,
+    "v": "a03c9ede"
+   }
+  }
+ },
+ {
+  "id": "AS-08",
+  "slug": "consistency",
+  "name": "Consistency",
+  "range": "core",
+  "held": false,
+  "art": {
+   "dark": {
+    "file": "as-08-dark",
+    "r": 2.7605,
+    "v": "73dbb3f5"
+   },
+   "light": {
+    "file": "as-08-light",
+    "r": 2.7605,
+    "v": "5db60bab"
+   }
+  }
+ },
+ {
+  "id": "AS-09",
+  "slug": "courage",
+  "name": "Courage",
+  "range": "core",
+  "held": false,
+  "art": {
+   "dark": {
+    "file": "as-09-dark",
+    "r": 2.6371,
+    "v": "49b703f9"
+   },
+   "light": {
+    "file": "as-09-light",
+    "r": 2.6371,
+    "v": "55daf24f"
+   }
+  }
+ },
+ {
+  "id": "AS-10",
+  "slug": "resilience",
+  "name": "Resilience",
+  "range": "core",
+  "held": false,
+  "art": {
+   "dark": {
+    "file": "as-10-dark",
+    "r": 2.7457,
+    "v": "17063831"
+   },
+   "light": {
+    "file": "as-10-light",
+    "r": 2.7457,
+    "v": "5326ea18"
+   }
+  }
+ },
+ {
+  "id": "AS-11",
+  "slug": "patience",
+  "name": "Patience",
+  "range": "core",
+  "held": false,
+  "art": {
+   "dark": {
+    "file": "as-11-dark",
+    "r": 2.7382,
+    "v": "d04e4753"
+   },
+   "light": {
+    "file": "as-11-light",
+    "r": 2.7382,
+    "v": "00f46f45"
+   }
+  }
+ },
+ {
+  "id": "AS-12",
+  "slug": "growth",
+  "name": "Growth",
+  "range": "core",
+  "held": false,
+  "art": {
+   "dark": {
+    "file": "as-12-dark",
+    "r": 2.4299,
+    "v": "8210ce6f"
+   },
+   "light": {
+    "file": "as-12-light",
+    "r": 2.4299,
+    "v": "39d7ceca"
+   }
+  }
+ },
+ {
+  "id": "CC-01",
+  "slug": "quiet-focus",
+  "name": "Quiet Focus",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-01",
+    "r": 0.8003,
+    "v": "95150937"
+   }
+  }
+ },
+ {
+  "id": "CC-02",
+  "slug": "form-before-force",
+  "name": "Form Before Force",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-02",
+    "r": 0.8003,
+    "v": "8c616fef"
+   }
+  }
+ },
+ {
+  "id": "CC-03",
+  "slug": "up-before-the-city",
+  "name": "Up Before the City",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-03",
+    "r": 0.8003,
+    "v": "b5ab98cc"
+   }
+  }
+ },
+ {
+  "id": "CC-04",
+  "slug": "trust-the-work",
+  "name": "Trust the Work",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-04",
+    "r": 0.8003,
+    "v": "781dfabf"
+   }
+  }
+ },
+ {
+  "id": "CC-05",
+  "slug": "through-the-doubt",
+  "name": "Through the Doubt",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-05",
+    "r": 0.8003,
+    "v": "bf54d02b"
+   }
+  }
+ },
+ {
+  "id": "CC-06",
+  "slug": "one-more-round",
+  "name": "One More Round",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-06",
+    "r": 0.8003,
+    "v": "0070263b"
+   }
+  }
+ },
+ {
+  "id": "CC-07",
+  "slug": "find-your-rhythm",
+  "name": "Find Your Rhythm",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-07",
+    "r": 0.8003,
+    "v": "ae548cd8"
+   }
+  }
+ },
+ {
+  "id": "CC-08",
+  "slug": "better-than-yesterday",
+  "name": "Better Than Yesterday",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-08",
+    "r": 0.8003,
+    "v": "eee51f44"
+   }
+  }
+ },
+ {
+  "id": "CC-09",
+  "slug": "my-corner",
+  "name": "My Corner",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-09",
+    "r": 0.7932,
+    "v": "a32bd9cb"
+   }
+  }
+ },
+ {
+  "id": "CC-10",
+  "slug": "never-too-late",
+  "name": "Never Too Late",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-10",
+    "r": 0.8003,
+    "v": "ea7b958f"
+   }
+  }
+ },
+ {
+  "id": "CC-11",
+  "slug": "dads-that-box",
+  "name": "Dads That Box",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-11",
+    "r": 0.8003,
+    "v": "083aeee1"
+   }
+  }
+ },
+ {
+  "id": "CC-12",
+  "slug": "moms-that-box",
+  "name": "Moms That Box",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-12",
+    "r": 0.8003,
+    "v": "12968a0b"
+   }
+  }
+ },
+ {
+  "id": "CC-13",
+  "slug": "earn-the-bell",
+  "name": "Earn the Bell",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-13",
+    "r": 0.8003,
+    "v": "630bc273"
+   }
+  }
+ },
+ {
+  "id": "CC-14",
+  "slug": "think-before-you-throw",
+  "name": "Think Before You Throw",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-14",
+    "r": 0.8777,
+    "v": "9775b439"
+   }
+  }
+ },
+ {
+  "id": "CC-15",
+  "slug": "control-the-tempo",
+  "name": "Control the Tempo",
+  "range": "corner-culture",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "cc-15",
+    "r": 1.4893,
+    "v": "e6944b80"
+   }
+  }
+ },
+ {
+  "id": "EF-01",
+  "slug": "show-up-anyway",
+  "name": "Show Up Anyway",
+  "range": "everyday-fighters",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "ef-01",
+    "r": 0.8043,
+    "v": "d77188e8"
+   }
+  }
+ },
+ {
+  "id": "EF-02",
+  "slug": "small-wins-count",
+  "name": "Small Wins Count",
+  "range": "everyday-fighters",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "ef-02",
+    "r": 0.8003,
+    "v": "5614d3a7"
+   }
+  }
+ },
+ {
+  "id": "EF-03",
+  "slug": "the-good-kind-of-tired",
+  "name": "The Good Kind of Tired",
+  "range": "everyday-fighters",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "ef-03",
+    "r": 0.8003,
+    "v": "c810a8df"
+   }
+  }
+ },
+ {
+  "id": "EF-04",
+  "slug": "start-where-you-are",
+  "name": "Start Where You Are",
+  "range": "everyday-fighters",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "ef-04",
+    "r": 0.786,
+    "v": "05b73ce4"
+   }
+  }
+ },
+ {
+  "id": "EF-05",
+  "slug": "my-time",
+  "name": "My Time",
+  "range": "everyday-fighters",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "ef-05",
+    "r": 0.9002,
+    "v": "78b838d0"
+   }
+  }
+ },
+ {
+  "id": "EF-06",
+  "slug": "back-to-myself",
+  "name": "Back to Myself",
+  "range": "everyday-fighters",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "ef-06",
+    "r": 0.9139,
+    "v": "a9d582d4"
+   }
+  }
+ },
+ {
+  "id": "EF-07",
+  "slug": "strong-for-life",
+  "name": "Strong for Life",
+  "range": "everyday-fighters",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "ef-07",
+    "r": 0.7678,
+    "v": "7098486b"
+   }
+  }
+ },
+ {
+  "id": "EF-08",
+  "slug": "here-for-the-joy",
+  "name": "Here for the Joy",
+  "range": "everyday-fighters",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "ef-08",
+    "r": 0.6343,
+    "v": "040a9d13"
+   }
+  }
+ },
+ {
+  "id": "EF-09",
+  "slug": "first-round",
+  "name": "First Round",
+  "range": "everyday-fighters",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "ef-09",
+    "r": 0.8864,
+    "v": "09f3de5b"
+   }
+  }
+ },
+ {
+  "id": "IR-01",
+  "slug": "muhammad-ali",
+  "name": "Muhammad Ali",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-02",
+  "slug": "baby-jake-matlala",
+  "name": "Baby Jake Matlala",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-03",
+  "slug": "rocky-marciano",
+  "name": "Rocky Marciano",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-04",
+  "slug": "sugar-ray-robinson",
+  "name": "Sugar Ray Robinson",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-05",
+  "slug": "katie-taylor",
+  "name": "Katie Taylor",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-07",
+  "slug": "manny-pacquiao",
+  "name": "Manny Pacquiao",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-08",
+  "slug": "the-will-to-rise",
+  "name": "The Will to Rise",
+  "range": "immortal-rounds",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "ir-08",
+    "r": 0.7803,
+    "v": "9ed38981"
+   }
+  }
+ },
+ {
+  "id": "IR-09",
+  "slug": "keep-moving-forward",
+  "name": "Keep Moving Forward",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-10",
+  "slug": "one-more-round",
+  "name": "One More Round",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-11",
+  "slug": "one-step-one-punch-one-round",
+  "name": "One Step One Punch One Round",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-12",
+  "slug": "float-like-a-butterfly",
+  "name": "Float Like a Butterfly",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-13",
+  "slug": "dont-forget-where-you-came-from",
+  "name": "Don't Forget Where You Came From",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-14",
+  "slug": "anything-is-possible",
+  "name": "Anything Is Possible",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "IR-15",
+  "slug": "keep-working-hard",
+  "name": "Keep Working Hard",
+  "range": "immortal-rounds",
+  "held": true,
+  "art": {
+   "any": null
+  }
+ },
+ {
+  "id": "MT-01",
+  "slug": "find-your-rhythm",
+  "name": "Find Your Rhythm",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-01",
+    "r": 0.6644,
+    "v": "3d6eb0d0"
+   }
+  }
+ },
+ {
+  "id": "MT-02",
+  "slug": "master-the-distance",
+  "name": "Master the Distance",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-02",
+    "r": 0.7825,
+    "v": "12950257"
+   }
+  }
+ },
+ {
+  "id": "MT-03",
+  "slug": "move-with-purpose",
+  "name": "Move With Purpose",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-03",
+    "r": 0.7601,
+    "v": "714b210d"
+   }
+  }
+ },
+ {
+  "id": "MT-04",
+  "slug": "keep-moving",
+  "name": "Keep Moving",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-04",
+    "r": 0.8316,
+    "v": "938c231a"
+   }
+  }
+ },
+ {
+  "id": "MT-05",
+  "slug": "get-moving",
+  "name": "Get Moving",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-05",
+    "r": 0.7608,
+    "v": "2e0379a5"
+   }
+  }
+ },
+ {
+  "id": "MT-06",
+  "slug": "build-momentum",
+  "name": "Build Momentum",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-06",
+    "r": 0.638,
+    "v": "e87c502f",
+    "ink": "light"
+   }
+  }
+ },
+ {
+  "id": "MT-07",
+  "slug": "the-art-of-movement",
+  "name": "The Art of Movement",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-07",
+    "r": 0.9139,
+    "v": "4cbfd9c8"
+   }
+  }
+ },
+ {
+  "id": "MT-08",
+  "slug": "on-the-move",
+  "name": "On the Move",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-08",
+    "r": 0.9052,
+    "v": "e1e67490"
+   }
+  }
+ },
+ {
+  "id": "MT-09",
+  "slug": "your-move",
+  "name": "Your Move",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-09",
+    "r": 1.4315,
+    "v": "7b025e7c"
+   }
+  }
+ },
+ {
+  "id": "MT-10",
+  "slug": "dont-stop",
+  "name": "Don't Stop",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-10",
+    "r": 0.814,
+    "v": "1562898f"
+   }
+  }
+ },
+ {
+  "id": "MT-11",
+  "slug": "footwork",
+  "name": "Footwork",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-11",
+    "r": 0.9528,
+    "v": "d38cbda0"
+   }
+  }
+ },
+ {
+  "id": "MT-12",
+  "slug": "quick-on-your-feet",
+  "name": "Quick on Your Feet",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-12",
+    "r": 0.9191,
+    "v": "7de94ac6"
+   }
+  }
+ },
+ {
+  "id": "MT-13",
+  "slug": "think-on-your-feet",
+  "name": "Think on Your Feet",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-13",
+    "r": 0.8374,
+    "v": "d4f228a5"
+   }
+  }
+ },
+ {
+  "id": "MT-14",
+  "slug": "dance-with-your-feet",
+  "name": "Dance With Your Feet",
+  "range": "motion-theory",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "mt-14",
+    "r": 0.8914,
+    "v": "9887bdf5"
+   }
+  }
+ },
+ {
+  "id": "OS-01",
+  "slug": "back-to-basics",
+  "name": "Back to Basics",
+  "range": "old-school-rituals",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "os-01",
+    "r": 0.7989,
+    "v": "94a56a90"
+   }
+  }
+ },
+ {
+  "id": "OS-02",
+  "slug": "the-work-never-changes",
+  "name": "The Work Never Changes",
+  "range": "old-school-rituals",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "os-02",
+    "r": 0.8894,
+    "v": "dc3b5f2e"
+   }
+  }
+ },
+ {
+  "id": "OS-03",
+  "slug": "answer-the-bell",
+  "name": "Answer the Bell",
+  "range": "old-school-rituals",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "os-03",
+    "r": 0.9085,
+    "v": "918c385d"
+   }
+  }
+ },
+ {
+  "id": "OS-04",
+  "slug": "before-the-glory",
+  "name": "Before the Glory",
+  "range": "old-school-rituals",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "os-04",
+    "r": 0.843,
+    "v": "61ab7d3e"
+   }
+  }
+ },
+ {
+  "id": "OS-05",
+  "slug": "the-art-of-the-round",
+  "name": "The Art of the Round",
+  "range": "old-school-rituals",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "os-05",
+    "r": 0.9265,
+    "v": "a087bed9"
+   }
+  }
+ },
+ {
+  "id": "OS-06",
+  "slug": "time-in-the-ring",
+  "name": "Time in the Ring",
+  "range": "old-school-rituals",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "os-06",
+    "r": 0.9783,
+    "v": "8d918106"
+   }
+  }
+ },
+ {
+  "id": "OS-07",
+  "slug": "the-rope-never-lies",
+  "name": "The Rope Never Lies",
+  "range": "old-school-rituals",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "os-07",
+    "r": 0.6353,
+    "v": "4ed9562c"
+   }
+  }
+ },
+ {
+  "id": "OS-08",
+  "slug": "three-minutes",
+  "name": "Three Minutes",
+  "range": "old-school-rituals",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "os-08",
+    "r": 1.4658,
+    "v": "36af7e9b"
+   }
+  }
+ },
+ {
+  "id": "OS-09",
+  "slug": "the-quiet-round",
+  "name": "The Quiet Round",
+  "range": "old-school-rituals",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "os-09",
+    "r": 1.0751,
+    "v": "9cc37d91"
+   }
+  }
+ },
+ {
+  "id": "OS-10",
+  "slug": "the-corner-that-built-me",
+  "name": "The Corner That Built Me",
+  "range": "old-school-rituals",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "os-10",
+    "r": 1.0942,
+    "v": "da0818ff"
+   }
+  }
+ },
+ {
+  "id": "SR-01",
+  "slug": "fight-for-your-future",
+  "name": "Fight for Your Future",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-01",
+    "r": 0.8003,
+    "v": "75b19da3"
+   }
+  }
+ },
+ {
+  "id": "SR-02",
+  "slug": "turn-pressure-into-power",
+  "name": "Turn Pressure Into Power",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-02",
+    "r": 0.7939,
+    "v": "57da3ba5"
+   }
+  }
+ },
+ {
+  "id": "SR-03",
+  "slug": "built-in-the-hard-days",
+  "name": "Built in the Hard Days",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-03",
+    "r": 0.8003,
+    "v": "3027dbff"
+   }
+  }
+ },
+ {
+  "id": "SR-04",
+  "slug": "no-easy-rounds",
+  "name": "No Easy Rounds",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-04",
+    "r": 0.6927,
+    "v": "8a08a217"
+   }
+  }
+ },
+ {
+  "id": "SR-05",
+  "slug": "make-your-own-way",
+  "name": "Make Your Own Way",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-05",
+    "r": 0.7262,
+    "v": "217e2c4e"
+   }
+  }
+ },
+ {
+  "id": "SR-06",
+  "slug": "earn-your-respect",
+  "name": "Earn Your Respect",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-06",
+    "r": 0.863,
+    "v": "1dc5d006"
+   }
+  }
+ },
+ {
+  "id": "SR-07",
+  "slug": "the-streets-made-me",
+  "name": "The Streets Made Me",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-07",
+    "r": 0.838,
+    "v": "f33e1bf0"
+   }
+  }
+ },
+ {
+  "id": "SR-08",
+  "slug": "not-done-yet",
+  "name": "Not Done Yet",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-08",
+    "r": 0.7724,
+    "v": "a36ad8e2"
+   }
+  }
+ },
+ {
+  "id": "SR-09",
+  "slug": "fight-for-more",
+  "name": "Fight for More",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-09",
+    "r": 0.732,
+    "v": "59877856"
+   }
+  }
+ },
+ {
+  "id": "SR-10",
+  "slug": "put-in-the-work",
+  "name": "Put in the Work",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-10",
+    "r": 0.9081,
+    "v": "2e92591c"
+   }
+  }
+ },
+ {
+  "id": "SR-11",
+  "slug": "one-punch-at-a-time",
+  "name": "One Punch at a Time",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-11",
+    "r": 0.9358,
+    "v": "05e2c225"
+   }
+  }
+ },
+ {
+  "id": "SR-12",
+  "slug": "get-back-up",
+  "name": "Get Back Up",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-12",
+    "r": 0.9063,
+    "v": "cf9e6ad7"
+   }
+  }
+ },
+ {
+  "id": "SR-13",
+  "slug": "never-give-up",
+  "name": "Never Give Up",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-13",
+    "r": 0.9267,
+    "v": "f65dac7f"
+   }
+  }
+ },
+ {
+  "id": "SR-14",
+  "slug": "consistency-is-key",
+  "name": "Consistency Is Key",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-14",
+    "r": 0.8891,
+    "v": "38fec691"
+   }
+  }
+ },
+ {
+  "id": "SR-15",
+  "slug": "hustle-and-sweat",
+  "name": "Hustle and Sweat",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-15",
+    "r": 0.954,
+    "v": "5ea644be"
+   }
+  }
+ },
+ {
+  "id": "SR-16",
+  "slug": "hustle-hustle",
+  "name": "Hustle Hustle",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-16",
+    "r": 0.8925,
+    "v": "73076f37"
+   }
+  }
+ },
+ {
+  "id": "SR-17",
+  "slug": "pressure-is-my-pace",
+  "name": "Pressure Is My Pace",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-17",
+    "r": 1.4629,
+    "v": "0dfc2b54"
+   }
+  }
+ },
+ {
+  "id": "SR-18",
+  "slug": "train-like-nobody-is-looking",
+  "name": "Train Like Nobody Is Looking",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-18",
+    "r": 1.0826,
+    "v": "82a7b26a"
+   }
+  }
+ },
+ {
+  "id": "SR-19",
+  "slug": "hard-work-never-killed-anybody",
+  "name": "Hard Work Never Killed Anybody",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-19",
+    "r": 0.8979,
+    "v": "44c20cc0"
+   }
+  }
+ },
+ {
+  "id": "SR-20",
+  "slug": "dodge-the-curve-ball",
+  "name": "Dodge the Curve Ball",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-20",
+    "r": 0.9624,
+    "v": "1360b931"
+   }
+  }
+ },
+ {
+  "id": "SR-21",
+  "slug": "land-that-punch",
+  "name": "Land That Punch",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-21",
+    "r": 1.4717,
+    "v": "87adbfde"
+   }
+  }
+ },
+ {
+  "id": "SR-22",
+  "slug": "hit-your-target",
+  "name": "Hit Your Target",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-22",
+    "r": 1.5,
+    "v": "77fa2400"
+   }
+  }
+ },
+ {
+  "id": "SR-23",
+  "slug": "when-life-gives-you-melons-throw-a-punch",
+  "name": "When Life Gives You Melons Throw a Punch",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-23",
+    "r": 1.5,
+    "v": "dd152023"
+   }
+  }
+ },
+ {
+  "id": "SR-24",
+  "slug": "legends-are-made-in-the-gym-not-the-ring",
+  "name": "Legends Are Made in the Gym Not the Ring",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-24",
+    "r": 0.9204,
+    "v": "8065e190"
+   }
+  }
+ },
+ {
+  "id": "SR-25",
+  "slug": "fighter-at-heart",
+  "name": "Fighter at Heart",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-25",
+    "r": 0.8297,
+    "v": "07076cf7"
+   }
+  }
+ },
+ {
+  "id": "SR-26",
+  "slug": "born-to-fight",
+  "name": "Born to Fight",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-26",
+    "r": 0.9139,
+    "v": "32cae7a6"
+   }
+  }
+ },
+ {
+  "id": "SR-27",
+  "slug": "fight-your-own-fight",
+  "name": "Fight Your Own Fight",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-27",
+    "r": 0.8643,
+    "v": "e0d1da6a"
+   }
+  }
+ },
+ {
+  "id": "SR-28",
+  "slug": "fighter-within",
+  "name": "Fighter Within",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-28",
+    "r": 0.9241,
+    "v": "47a9ca6b"
+   }
+  }
+ },
+ {
+  "id": "SR-29",
+  "slug": "build-your-empire",
+  "name": "Build Your Empire",
+  "range": "street-revolution",
+  "held": false,
+  "art": {
+   "any": {
+    "file": "sr-29",
+    "r": 0.6606,
+    "v": "6ce13289"
+   }
+  }
+ }
+]

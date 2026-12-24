@@ -1,0 +1,222 @@
+import Link from "next/link";
+import { AppSoon } from "@/components/AppSoon";
+import { ApplySteps } from "@/components/ApplySteps";
+import { Corner } from "@/components/Corner";
+import { Faq } from "@/components/Faq";
+import { HeroStage } from "@/components/HeroStage";
+import { Img } from "@/components/Img";
+import { Ledger } from "@/components/Ledger";
+import { ProductCard } from "@/components/ProductCard";
+import { ProgrammeIndex } from "@/components/ProgrammeIndex";
+import { Plans } from "@/components/Plans";
+import { RoomSequence } from "@/components/RoomSequence";
+import { Schedule } from "@/components/Schedule";
+import { SectionHead } from "@/components/SectionHead";
+import { SpinBadge } from "@/components/SpinBadge";
+import { StatueWarp } from "@/components/StatueWarp";
+import { Ticker } from "@/components/Ticker";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { fighterSpotlight, faqs, site } from "@/data/site";
+import { waysIn } from "@/data/programmes";
+import { productBySlug } from "@/data/products";
+import { JsonLd } from "@/lib/jsonld";
+import { gymJsonLd } from "@/lib/schema";
+
+export const metadata = { alternates: { canonical: "/" } };
+
+const tickerItems = [
+  `Open ${site.hours.open}–${site.hours.close} daily`,
+  "Classes every hour",
+  `5 km & 10 km runs at ${site.runs.time}`,
+  "Sparring Fridays & Saturday mornings",
+  "Boxing. Nothing else.",
+];
+
+const featured = ["training-gloves", "hand-wraps", "headgear", "whey-protein-2kg"].map((s) => productBySlug(s)!);
+
+const facts = [
+  { value: "04:30", label: "First class, every day of the week" },
+  { value: "2–4", label: "Coached classes a week, depending on your plan" },
+  { value: "Fri & Sat", label: "Supervised sparring, once your coach approves you" },
+];
+
+export default function Home() {
+  return (
+    <>
+      <JsonLd data={gymJsonLd()} />
+
+      <HeroStage />
+      {/* The page slides up over the opening stage, which stays put behind it. */}
+      <div className="relative z-10 bg-ink shadow-[0_-40px_80px_-20px_rgb(0_0_0/0.9)]">
+      {/* The gold band leads the page up over the opening; the round "apply" link rides its top edge. */}
+      <div className="relative">
+        <Ticker items={tickerItems} />
+        <SpinBadge
+          href="/apply/"
+          label="Apply to train"
+          ring="Apply to train · Lynnwood, Pretoria · "
+          className="absolute right-[calc(var(--gutter)+5rem)] top-0 z-20 w-[8.75rem] -translate-y-1/2 max-lg:hidden"
+        />
+      </div>
+
+      {/* What we are: the boxer emerges from the black */}
+      <section className="relative isolate overflow-hidden" aria-labelledby="manifesto-title">
+        <div className="parallax feather-left absolute inset-y-0 right-0 -z-10 w-full lg:w-[62%]">
+          <Img name="jab-studio" alt="A boxer throwing a jab, lit from the side against black" position="70% 40%" className="grade" sizes="(min-width: 64rem) 62vw, 100vw" />
+        </div>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/70 to-transparent lg:hidden" />
+        <div className="shell grid content-center gap-12 py-20 lg:min-h-[max(100svh,44rem)] lg:gap-14 lg:py-28">
+          <div className="grid max-w-2xl gap-8">
+            <h2 id="manifesto-title" className="display display-xl" data-reveal>
+              <span className="outline-type">Boxing.</span>
+              <br />
+              Nothing else.
+            </h2>
+            <p className="lede max-w-lg" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
+              Plenty of gyms sell boxing as a workout. We teach it as a sport: stance, feet, defence, the jab, and the patience to build on it.
+            </p>
+            <p className="max-w-lg text-bone/75" data-reveal style={{ "--d": "200ms" } as React.CSSProperties}>
+              Every class is booked and the numbers are capped, so a coach sees every member on the floor. That is why we take fewer people, and why we ask you to apply.
+            </p>
+          </div>
+          {/* Phones: three short rows, figure then words. Wider: three columns. */}
+          <dl className="grid max-w-3xl gap-5 border-t border-line pt-8 sm:grid-cols-3 sm:gap-8 sm:pt-10">
+            {facts.map((f, i) => (
+              <div
+                key={f.value}
+                className="grid grid-cols-[6.25rem_1fr] items-baseline gap-x-4 sm:grid-cols-1 sm:content-start sm:gap-2"
+                data-reveal
+                style={{ "--d": `${i * 100}ms` } as React.CSSProperties}
+              >
+                <dt className="display tnum text-[1.75rem] leading-none text-gold sm:text-[clamp(2.4rem,4vw,3.4rem)]">{f.value}</dt>
+                <dd className="text-bone/75 sm:max-w-[16rem]">{f.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* Ways in */}
+      <section className="shell py-20 lg:py-40" aria-labelledby="ways-title">
+        <SectionHead
+          id="ways-title"
+          title="Find your way in"
+          intro="Every member learns the same fundamentals. Where you start depends on who you are and what you want from the sport."
+        />
+        <ProgrammeIndex items={waysIn} />
+      </section>
+
+      <RoomSequence />
+
+      {/* When you can train: today's classes, live. */}
+      <Schedule />
+
+      {/* Membership */}
+      <Plans />
+
+      {/* The members' app is on its way. */}
+      <AppSoon />
+
+      {/* One of ours */}
+      {fighterSpotlight.enabled && (
+        <section className="cv-auto relative isolate overflow-hidden border-y border-line bg-coal [contain-intrinsic-size:auto_900px]" aria-labelledby="fighter-title">
+          {/* Desktop: his name, story and record on the left; his portrait large on the right, standing on the section's
+              bottom edge. Phones: name, story, record, then the portrait closing the section. */}
+          <div className="shell grid lg:grid-cols-12 lg:gap-x-16">
+            <div className="grid content-center gap-8 pb-14 pt-20 lg:col-span-6 lg:py-32" data-reveal>
+              <h2 id="fighter-title" className="display display-xl">
+                <span className="gold-text">Nipho</span>
+                <br />
+                Phungula
+              </h2>
+              <p className="lede max-w-xl text-bone/85">{fighterSpotlight.story}</p>
+              <dl className="fighter-stats">
+                <div>
+                  <dt>Division</dt>
+                  <dd>{fighterSpotlight.division.replace(/^Professional /, "Pro ")}</dd>
+                </div>
+                <div>
+                  <dt>Coaches</dt>
+                  <dd>Vusi and Rayyaan</dd>
+                </div>
+                <div>
+                  <dt>Next goal</dt>
+                  <dd>{fighterSpotlight.goal}</dd>
+                </div>
+              </dl>
+              <a href={fighterSpotlight.source.href} className="hover-line justify-self-start font-semibold text-bone" rel="noopener" target="_blank">
+                {fighterSpotlight.source.label} <span aria-hidden>→</span>
+              </a>
+            </div>
+            {/* His portrait's backdrop is the section's own coal (brand-source/originals/fighter-nipho-process.mjs), so he
+                stands in the section with no frame, shoulders on the bottom edge. */}
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-md self-end lg:col-span-6 lg:max-w-none lg:pt-16" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
+              <Img name="fighter-nipho" alt="Portrait of Nipho Phungula" sizes="(min-width: 64rem) 44vw, 28rem" position="50% 100%" placeholder={false} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      <Corner />
+
+      {/* Kit */}
+      <section className="cv-auto shell border-t border-line py-20 lg:py-32" aria-labelledby="kit-title">
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+            <div className="grid max-w-xl gap-4">
+              <h2 id="kit-title" className="display display-lg" data-reveal>Kit the coaches use</h2>
+              <p className="text-bone/75" data-reveal>Gloves, wraps, protection and the basics. Order online, collect at the gym.</p>
+            </div>
+            <Link href="/store/" className="btn btn-line" data-reveal>See the store</Link>
+          </div>
+          <div className="grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-4">
+            {featured.map((p) => (
+              <ProductCard key={p.slug} product={p} sizes="(min-width: 64rem) 22vw, 50vw" />
+            ))}
+          </div>
+      </section>
+
+      {/* Questions */}
+      <Ledger
+        id="faq-title"
+        title="Before you apply"
+        intro={<>What people want to know before their first session. Still unsure? <Link href="/contact/" className="link text-bone">Ask a coach</Link>.</>}
+        className="cv-auto border-t border-line"
+      >
+        <Faq items={faqs.slice(0, 6)} />
+      </Ledger>
+
+
+      {/* Apply: a bronze boxer, arms up, on black with a gold glow around him (baked into the image, see
+          brand-source/originals/victory-raise-process.mjs). Desktop: the words on the left, him on the right in a frame
+          cut close around his fists. Phones: him, then the words. */}
+      <section className="relative isolate overflow-hidden border-t border-line bg-black py-24 lg:py-36" aria-labelledby="apply-title">
+        <div className="shell">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-x-16">
+          <div className="statue relative aspect-[6/5] w-full lg:order-2 lg:col-span-7 lg:-mr-[3vw]">
+            <Img name="victory-raise" alt="A faceted bronze figure of a boxer with both gloved fists raised, glowing gold against black" sizes="(min-width: 64rem) 55vw, 100vw" placeholder={false} />
+            {/* He bends under the pointer like glass. */}
+            <StatueWarp />
+            {/* His waist sinks into the black. */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black to-transparent" />
+          </div>
+          <div className="grid gap-7 lg:order-1 lg:col-span-5">
+            <h2 id="apply-title" className="display max-w-[13ch] text-[clamp(2.1rem,4.1vw,3.9rem)]" data-reveal>
+              Ready to <span className="gold-text">commit?</span>
+            </h2>
+            <p className="lede max-w-md text-bone/80" data-reveal>
+              Tell us who you are and why you want to box. A coach reads every application and replies personally.
+            </p>
+            <div className="flex flex-wrap gap-3" data-reveal>
+              <Link href="/apply/" className="btn btn-primary" data-apply-cta>Start your application</Link>
+              <Link href="/contact/" className="btn btn-line">Ask a question</Link>
+              <WhatsAppLink />
+            </div>
+          </div>
+          <ApplySteps className="lg:order-3 lg:col-span-12 lg:mt-8" />
+        </div>
+        </div>
+      </section>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,1845 @@
+@import "tailwindcss";
+
+/* All Saints Boxing: black canvas, bone text, one gold accent. Red and teal come from photography. */
+@theme {
+  --color-ink: #0a0a0b;
+  --color-coal: #121214;
+  --color-steel: #1d1e21;
+  --color-line: rgb(236 232 223 / 0.12);
+  --color-bone: #ece8df;
+  --color-mute: #9b968d;
+  --color-gold: #c9a45c;
+  --color-gold-hi: #e3c486;
+  --color-blood: #b3121b;
+  --color-mist: #a9c4c6;
+  --color-blush: #f6dbe3;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  /* Reveals: a softer start than the quint, so a block glides in rather than snapping, and settles without a tail. */
+  --ease-reveal: cubic-bezier(0.25, 0.7, 0.25, 1);
+
+  --breakpoint-xs: 26rem;
+}
+
+:root {
+  --rail: 0px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  color-scheme: dark;
+}
+@media (min-width: 64rem) {
+  :root { --rail: 76px; }
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-feature-settings: "ss01";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--color-gold); color: var(--color-ink); }
+
+/* Film grain over the page, very faint. A small static tile: a live SVG noise filter would be re-rendered
+   whenever the page is zoomed or resized. It lies over the page's photos and type but under the fixed chrome (header
+   40, tab bar 45, rail 50) and the sound control (38), so small controls stay clean; dialogs sit above it all. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  opacity: 0.035;
+  background: url("/brand/grain.png") repeat;
+  background-size: 160px;
+}
+
+/* In the base layer, so a control's own shape (a pill, a circle) wins over the 2px corner: unlayered, this rule squared
+   off every rounded button while it had keyboard focus. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Component classes live in a layer so Tailwind utilities (hidden, sizes, colours) can override them. */
+@layer components {
+  /* ---------- Type ---------- */
+  .display {
+    font-stretch: 62%;
+    font-weight: 860;
+    text-transform: uppercase;
+    line-height: 0.84;
+    letter-spacing: -0.004em;
+    text-wrap: balance;
+  }
+  .display-giant { font-size: clamp(4rem, 13vw, 13rem); }
+  .display-xl { font-size: clamp(3rem, 7.5vw, 7.5rem); }
+  .display-lg { font-size: clamp(2.4rem, 5vw, 4.75rem); }
+  .display-md { font-size: clamp(1.8rem, 3.2vw, 3rem); line-height: 0.9; }
+  .display-sm { font-size: clamp(1.5rem, 2.2vw, 2.1rem); line-height: 0.95; }
+  .wide { font-stretch: 112%; }
+  .lede { font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.5; color: var(--color-bone); }
+  .small { font-size: 0.9rem; line-height: 1.5; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  /* Gold display type in the logo's own metal: light catching the top edge, rich gold, a shadow band low down and
+     a little light bouncing back at the foot, falling almost straight down the letters as it does on the logo. */
+  .gold-text {
+    --metal: linear-gradient(174deg, #fbe6b0 0%, #eec777 24%, #d9a952 48%, #b98637 70%, #cf9f4c 84%, #e6bf6c 100%);
+    background: var(--metal);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Display type drawn as an outline: for big words on black only, never on a photo. */
+  /* Phones keep the letters solid: at that size a hairline outline is too faint to read. */
+  @media (min-width: 40rem) { .outline-type { color: transparent; -webkit-text-stroke: max(1.5px, 0.018em) var(--color-bone); } }
+  .prose-legal p, .prose-legal li { color: color-mix(in oklab, var(--color-bone) 82%, transparent); }
+
+  /* ---------- Layout ---------- */
+  .shell { padding-left: calc(var(--rail) + var(--gutter)); padding-right: var(--gutter); }
+  .bleed-left { margin-left: calc(-1 * (var(--rail) + var(--gutter))); }
+
+  /* ---------- Controls ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    min-height: 3rem;
+    padding: 0 1.6rem;
+    border-radius: 999px;
+    font-weight: 650;
+    font-size: 0.98rem;
+    letter-spacing: 0.005em;
+    transition: background-color 0.25s, color 0.25s, transform 0.25s var(--ease-out-quint), border-color 0.25s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+  /* Primary: bone on any ground, warms to gold on hover. Reads on black, red, teal and photos alike. */
+  .btn-primary { background: var(--color-bone); color: var(--color-ink); box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 8px 24px -12px rgb(0 0 0 / 0.6); }
+  .btn-primary:hover { background: var(--color-gold-hi); }
+  .btn-line { border: 1px solid color-mix(in oklab, var(--color-bone) 35%, transparent); color: var(--color-bone); }
+  .btn-line:hover { border-color: var(--color-bone); background: rgb(236 232 223 / 0.06); }
+  .btn-ink { background: var(--color-ink); color: var(--color-bone); }
+  .btn-ink:hover { background: #000; }
+  .btn:disabled { opacity: 0.45; pointer-events: none; }
+
+  .link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 0.35s var(--ease-out-quint), color 0.2s;
+  }
+  .link:hover { background-size: 0% 1px; background-position: 100% 100%; }
+
+  .field { display: grid; gap: 0.5rem; align-content: start; }
+  .field > span, .field > label { font-size: 0.95rem; font-weight: 500; color: rgb(236 232 223 / 0.8); }
+  .input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.8rem 1rem;
+    background: rgb(236 232 223 / 0.035);
+    border: 1px solid rgb(236 232 223 / 0.1);
+    border-radius: 0.6rem;
+    color: var(--color-bone);
+    color-scheme: dark;
+    font-size: 1rem;
+    transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s;
+  }
+  .input::placeholder { color: color-mix(in oklab, var(--color-mute) 70%, transparent); }
+  .input:hover { border-color: rgb(236 232 223 / 0.28); }
+  .input:focus { outline: none; border-color: var(--color-gold); background: rgb(236 232 223 / 0.06); box-shadow: 0 0 0 4px rgb(201 164 92 / 0.12); }
+  /* Marked only after the field has been left (see form/kit.tsx), never while someone is still typing. */
+  .input[aria-invalid="true"] { border-color: #e0525a; background: rgb(224 82 90 / 0.05); }
+  textarea.input { min-height: 7.5rem; resize: vertical; }
+  select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%239b968d' stroke-width='1.5'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+
+  .choice {
+    position: relative;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    cursor: var(--cursor-pointer);
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .choice:hover { border-color: rgb(236 232 223 / 0.3); }
+  .choice:has(input:checked) { border-color: var(--color-gold); background: rgb(201 164 92 / 0.07); }
+  .choice:has(input:focus-visible) { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  .choice input[type="radio"], .choice input[type="checkbox"], .check input {
+    accent-color: var(--color-gold);
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.2rem;
+    flex: none;
+  }
+  .check { display: flex; gap: 0.75rem; align-items: flex-start; cursor: var(--cursor-pointer); }
+
+  /* ---------- Native dialogs: menu and cart ---------- */
+  dialog { color: inherit; max-width: none; max-height: none; }
+  dialog.sheet {
+    margin: 0 0 0 auto;
+    height: 100dvh;
+    width: min(30rem, 100vw);
+    background: var(--color-coal);
+    border-left: 1px solid var(--color-line);
+    padding: 0;
+  }
+  dialog.menu {
+    margin: 0;
+    width: 100vw;
+    height: 100dvh;
+    background: var(--color-ink);
+    padding: 0;
+    border: 0;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 0.6); backdrop-filter: blur(3px); }
+  dialog[open].sheet { animation: sheet-in 0.5s var(--ease-out-quint); }
+  dialog[open].menu { animation: fade-in 0.35s ease-out; }
+  dialog[open].menu .menu-link { animation: rise 0.7s var(--ease-out-quint) both; animation-delay: calc(var(--i) * 45ms + 80ms); }
+  @keyframes sheet-in { from { transform: translateX(100%); } }
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes rise { from { transform: translateY(60%); opacity: 0; } }
+
+  /* ---------- Motion ---------- */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    transition: opacity 0.7s var(--ease-reveal), transform 0.85s var(--ease-reveal);
+    transition-delay: var(--d, 0ms);
+  }
+  .js [data-reveal].in { opacity: 1; transform: none; }
+
+  /* A photo rises into its frame from the bottom edge. The wipe takes a cover (the page's ink) off the photo rather
+     than clipping the photo itself: a clipped image counts as off screen, so the browser wouldn't start loading it
+     until the wipe had begun and the visitor would watch an empty frame. Under a cover it loads ahead, as normal.
+     A transform, so the wipe runs on the compositor. */
+  /* The cover has a long feathered edge and lifts away upwards, so the photo surfaces through a soft gradient instead
+     of under a hard line, while the photo itself settles slowly from a slight zoom. */
+  .js [data-clip]::after {
+    content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: calc(170% + 2px); z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--color-ink) 59%, rgb(10 10 11 / 0.82) 70%, rgb(10 10 11 / 0.35) 86%, rgb(10 10 11 / 0));
+    transition: transform 1.6s cubic-bezier(0.4, 0.1, 0.15, 1); transition-delay: var(--d, 0ms);
+  }
+  .js [data-clip].in::after { transform: translateY(-100%); }
+  .js [data-clip] img { transform: scale(1.08); transition: transform 1.9s cubic-bezier(0.16, 0.7, 0.2, 1); transition-delay: var(--d, 0ms); }
+  .js [data-clip].in img { transform: scale(1); }
+
+  /* Every photo (<Img>): its own darkened colour holds the box, and a photo still on its way when the page wakes up
+     fades in over that colour once it has fully arrived, instead of popping in or drawing in strips. A photo that is
+     already there is left alone (Reveals.tsx decides). Opacity only, so it stays on the compositor. */
+  .img-ph, .img-pic { position: absolute; inset: 0; }
+  .img-pic { display: block; }
+  .img-pic[data-fade] { opacity: 0; }
+  .img-pic[data-fade][data-loaded] { opacity: 1; transition: opacity 0.8s cubic-bezier(0.25, 0.6, 0.3, 1); }
+
+  /* Words that climb out of a mask, used on hero headlines. */
+  .line { display: block; overflow: hidden; padding-bottom: 0.04em; margin-bottom: -0.04em; }
+  .line > span { display: block; animation: line-up 1.2s var(--ease-out-quint) backwards; animation-delay: calc(var(--i, 0) * 110ms + 150ms); }
+  @keyframes line-up { from { transform: translateY(105%); } }
+
+  .fade-late { animation: fade-up 1s var(--ease-out-quint) backwards; animation-delay: 0.75s; }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } }
+
+  /* Hero light: the spotlight breathes very slowly. */
+  .spot { animation: breathe 9s ease-in-out infinite alternate; }
+  @keyframes breathe { from { opacity: 0.75; } to { opacity: 1; } }
+  .slow-zoom { animation: slow-zoom 22s ease-out both; }
+  @keyframes slow-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+
+  .ticker { display: flex; width: max-content; animation: ticker 48s linear infinite; }
+  .ticker-wrap[data-paused="true"] .ticker { animation-play-state: paused; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  /* The band is brushed gold, the logo's own range, with ink type on it. */
+  .ticker-gold { background: linear-gradient(100deg, #b38a47 0%, #e3c486 34%, #cfaa63 58%, #e0bf7f 80%, #a98243 100%); }
+
+  /* Round link: the rim of words turns slowly; it stops for reduced motion. */
+  .spin-badge-words { animation: spin-badge 22s linear infinite; will-change: transform; }
+  @keyframes spin-badge { to { transform: rotate(360deg); } }
+  /* A static shadow on the disc (a filter over the turning words would be repainted every frame). */
+  .spin-badge { box-shadow: 0 14px 30px rgb(0 0 0 / 0.55); }
+
+  /* Programme index. Desktop: names rest dimmed; the active one fills with gold from the left,
+     and its photo wipes up over the previous one, which waits underneath until it is covered. */
+  @media (min-width: 64rem) {
+    .pi-name { color: rgb(236 232 223 / 0.18); transition: color 0.5s, transform 0.7s var(--ease-out-quint); }
+    .pi-fill { clip-path: inset(0 100% 0 0); transition: clip-path 0.75s var(--ease-out-quint); }
+    .pi-row[data-active="true"] .pi-fill { clip-path: inset(0 0 0 0); }
+    .pi-row[data-active="true"] .pi-name { transform: translateX(0.08em); }
+    .pi-row:hover .pi-name { color: rgb(236 232 223 / 0.32); }
+  }
+  @media (max-width: 63.99rem) {
+    .pi-fill { display: none; }
+  }
+  .pi-img {
+    z-index: 1;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0s linear 0.9s;
+  }
+  .pi-img img { transform: scale(1.15); transition: transform 1.4s var(--ease-out-quint); }
+  .pi-img[data-active="true"] {
+    z-index: 2;
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0.9s var(--ease-in-out-quart);
+  }
+  .pi-img[data-active="true"] img { transform: scale(1); }
+  .pi-caption { animation: fade-up 0.6s var(--ease-out-quint) both; }
+
+  .card-img img { transition: transform 1.1s var(--ease-out-quint), opacity 0.5s; }
+  .card:hover .card-img img { transform: scale(1.045); }
+  /* ---------- Hero stage ---------- */
+  .hero-stage { --mx: 0; --my: 0; }
+  .hero-stage[data-covered="true"] .hero-dim { visibility: hidden; }
+
+  /* The photo burns in from the right and dissolves into the black canvas. */
+  .hero-media {
+    position: absolute;
+    inset: 9% 0 38% 0; /* short enough on phones that the whole jab, glove to head, fits the width */
+    pointer-events: none;
+    /* The entrance is CSS alone, so it starts with the first paint instead of waiting for the page's scripts. */
+    animation: hero-fade 1.4s var(--ease-out-quint) both;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 50%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 50%, transparent 100%);
+  }
+  @media (min-width: 64rem) {
+    .hero-media {
+      inset: 0 0 0 30%;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%), linear-gradient(to top, transparent 0%, #000 30%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to right, transparent 0%, #000 38%), linear-gradient(to top, transparent 0%, #000 30%);
+      mask-composite: intersect;
+    }
+  }
+  @keyframes hero-fade { from { opacity: 0; } }
+  .hero-img { object-position: var(--pos-m); animation: hero-settle 9s cubic-bezier(0.2, 0, 0.2, 1) both; }
+  @keyframes hero-settle { from { transform: scale(1.08); } }
+  @media (min-width: 64rem) { .hero-img { object-position: var(--pos-d); } }
+  /* The red backdrop is graded down so it reads as light behind the boxer, not a wall of colour. */
+  .hero-photo { filter: saturate(0.9) brightness(0.82) contrast(1.08); }
+
+  /* The outline copy of the headline: invisible on the dark ground (it traces the filled letters exactly),
+     it only shows where the boxer's cut-out covers a letter. */
+  /* At this size the full weight clogs the counters: 800 with a little tracking reads cleaner and more expensive. */
+  /* Phones: "BOXING." (about 3em wide) runs most of the screen's width. */
+  .hero-line { font-size: clamp(3.5rem, 27.5vw, 8.5rem); font-weight: 800; letter-spacing: 0.006em; }
+  @media (min-width: 64rem) { .hero-line { font-size: clamp(5.5rem, 9.5vw, 11rem); } }
+  .hero-trace .hero-line { color: transparent; -webkit-text-stroke: 1.5px var(--color-bone); }
+  /* The outline layer is blended with lighten and drawn no brighter than the darkest gold in the fill, and the fill is
+     widened by the same stroke, so over the letters the outline vanishes (no rim) and it only shows over the boxer. */
+  .hero-trace { mix-blend-mode: lighten; }
+  .hero-trace .hero-line-gold { -webkit-text-stroke-color: #b58434; }
+  .hero-fill .hero-line-gold {
+    -webkit-text-stroke: 1.5px transparent;
+    /* Once, after the words land, a soft band of light runs across the gold. */
+    background-image: linear-gradient(100deg, transparent 44%, rgb(255 246 222 / 0.5) 50%, transparent 56%), var(--metal);
+    background-size: 260% 100%, 100% 100%;
+    background-position: 100% 0, 0 0;
+    background-repeat: no-repeat;
+    animation: hero-line-in 1.1s var(--ease-out-quint) backwards, hero-sheen 2.4s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+    animation-delay: calc(0.1s + var(--j) * 0.14s), 1.2s;
+  }
+  @keyframes hero-sheen { to { background-position: 0% 0, 0 0; } }
+
+  /* Landscape desktops: the boxer stands on the right and fills the frame; his jab reaches back towards the
+     words and stops just past the full stop of "Boxing.", so the arm leads the eye to the headline and every
+     letter sits on black. All measured in the stage's own size, so the relationship holds at every screen.
+     The photo is 3:2 and mirrored: the glove tip sits 34.65% of the photo's height in from its left edge,
+     the boxer's back at 136.65%, the braids 115%, the top of the head 8.3% down and the glove's middle 32.7% down. */
+  .hero-stage { container-type: size; }
+  .hero-copy { position: relative; }
+  @media (min-width: 64rem) and (min-aspect-ratio: 5/4) {
+    .hero-stage {
+      --gx: calc(var(--rail) + var(--gutter) + 47cqh);                               /* where the glove tip lands */
+      /* Photo height: big enough that the whole boxer fits the width; on squarer screens the back may leave
+         the frame, but the head never does (the braids reach 80% of the height past the glove tip). */
+      --H: min(118cqh, max(calc((96cqw - var(--gx)) / 1.02), min(85cqh, calc((92cqw - var(--gx)) / 0.8))));
+      --top: max(calc(16cqh - 0.083 * var(--H)), calc(100cqh - var(--H)));           /* head clear of the nav, no gap at the foot */
+      --head-top: calc(var(--top) + 0.327 * var(--H) - 19.4cqh);                    /* "Boxing." level with the glove */
+    }
+    .hero-media {
+      inset: var(--top) auto auto calc(var(--gx) - 0.3465 * var(--H));
+      height: var(--H);
+      width: calc(1.5 * var(--H)); /* the photo's own 3:2 shape: nothing is cropped by the box */
+      /* The red is light behind the boxer only: it starts at the glove and dissolves to black on every side. */
+      -webkit-mask-image: linear-gradient(to right, transparent 18%, rgb(0 0 0 / 0.5) 27%, #000 46%, #000 78%, transparent 97%), linear-gradient(to top, transparent 0%, #000 30%), linear-gradient(to bottom, transparent, #000 12%);
+      mask-image: linear-gradient(to right, transparent 18%, rgb(0 0 0 / 0.5) 27%, #000 46%, #000 78%, transparent 97%), linear-gradient(to top, transparent 0%, #000 30%), linear-gradient(to bottom, transparent, #000 12%);
+    }
+    /* The cut-out is black on black, so it can run to the edge: it is only seen where it crosses the words. */
+    .hero-cut {
+      -webkit-mask-image: linear-gradient(to right, #000 78%, transparent 97%), linear-gradient(to top, transparent 0%, #000 30%);
+      mask-image: linear-gradient(to right, #000 78%, transparent 97%), linear-gradient(to top, transparent 0%, #000 30%);
+      /* The photo's empty left side lies over the words. Left in, Chrome drew a pale band down the X where this layer
+         began. The glove tip is 23% of the way in (21% while the photo settles), so cutting 20% never touches him. */
+      clip-path: inset(0 0 0 20%);
+    }
+    .hero-img { object-position: 50% 50%; }
+    .hero-head { position: absolute; top: var(--head-top); left: calc(var(--rail) + var(--gutter)); }
+    .hero-head .hero-line { font-size: 15cqh; }
+    /* The line and the buttons sit straight under the headline: one block, read in one go. */
+    .hero-copy { position: absolute; top: calc(var(--head-top) + 31cqh); left: calc(var(--rail) + var(--gutter)); }
+  }
+
+  .hero-depth { transform: translate3d(calc(var(--mx) * -12px), calc(var(--my) * -8px), 0); transition: opacity 1.6s var(--ease-out-quint), transform 1s var(--ease-out-quint); }
+  .hero-depth-words { transform: translate3d(calc(var(--mx) * 18px), calc(var(--my) * 10px), 0); transition: transform 1s var(--ease-out-quint); }
+
+  /* The words arrive line by line out of a soft blur, from the first paint (no script needed, so the headline
+     shows as early as the page does). */
+  /* backwards, not both: once a line has landed its animation lets go, so Chrome drops the blur layer it needed (kept
+     alive, that layer drew a pale streak across the letters where the boxer's image begins). */
+  .hero-line { animation: hero-line-in 1.1s var(--ease-out-quint) backwards; animation-delay: calc(0.1s + var(--j) * 0.14s); }
+  @keyframes hero-line-in { from { opacity: 0; filter: blur(14px); transform: translateY(0.18em); } }
+
+  /* ---------- Photographs: no frames ---------- */
+  /* Every photo gets the same grade so stock, supplied and real photos sit together. */
+  .grade { filter: saturate(0.88) contrast(1.06) brightness(0.94); }
+  /* Feathered: the picture dissolves into the black instead of sitting in a box. */
+  .feather {
+    -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 46%, #000 52%, transparent 100%);
+    mask-image: radial-gradient(ellipse 72% 68% at 50% 46%, #000 52%, transparent 100%);
+  }
+  .feather-left {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%), linear-gradient(to top, transparent 0%, #000 30%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0%, #000 38%), linear-gradient(to top, transparent 0%, #000 30%);
+    mask-composite: intersect;
+  }
+  .feather-bottom {
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  }
+  /* ---------- Buttons: a sheen crosses on hover ---------- */
+  .btn { position: relative; overflow: hidden; isolation: isolate; }
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+    transform: translateX(-110%);
+    transition: transform 0.8s var(--ease-out-quint);
+  }
+  .btn-primary:hover::after { transform: translateX(110%); }
+
+  /* ---------- Heading reveal: rise out of a soft blur ---------- */
+  /* Headings rise in. Opacity and transform only: a blur would repaint the words on every frame mid-scroll. */
+  .js h2[data-reveal], .js h3[data-reveal] {
+    transform: translate3d(0, 0.22em, 0);
+    transition: opacity 0.75s var(--ease-reveal), transform 0.9s var(--ease-reveal);
+    transition-delay: var(--d, 0ms);
+  }
+
+  /* ---------- Header behaviour ---------- */
+  .site-header { transition: transform 0.6s var(--ease-out-quint), background-color 0.5s, border-color 0.5s; }
+  /* Desktops tuck the bar away on the way down; a phone keeps its bar, as an app does (its tab bar shrinks instead). */
+  @media (min-width: 64rem) { .site-header[data-hidden="true"] { transform: translateY(-100%); } }
+  .scroll-progress { transform: scaleX(0); transform-origin: 0 50%; }
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress { animation: bar-fill linear both; animation-timeline: scroll(root); }
+    /* The opening stays put and sinks into the dark as the page slides up over it. */
+    .hero-dim { animation: hero-dim linear both; animation-timeline: scroll(root); animation-range: 0 100svh; transform-origin: 50% 30%; }
+    .parallax img { animation: parallax linear both; animation-timeline: view(); }
+    @media (min-width: 64rem) {
+      .room-fig { animation: room-drift linear both; animation-timeline: view(); }
+    }
+  }
+  @keyframes room-drift { from { transform: translateY(calc(var(--speed, 1) * 40px)); } to { transform: translateY(calc(var(--speed, 1) * -40px)); } }
+  @keyframes hero-dim { to { transform: scale(0.94); opacity: 0.15; } }
+  @keyframes parallax { from { transform: translateY(-6%) scale(1.12); } to { transform: translateY(6%) scale(1.12); } }
+
+  /* Inner-page apply band: same light as the opening stage. */
+  .band-media {
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 75%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 75%);
+  }
+  @media (min-width: 64rem) {
+    .band-media {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%), linear-gradient(to top, transparent 0%, #000 30%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to right, transparent 0%, #000 40%), linear-gradient(to top, transparent 0%, #000 30%);
+      mask-composite: intersect;
+    }
+  }
+
+  /* Live "open now" dot. */
+  .live-ping { animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+  .live-ping-slow { box-shadow: 0 0 0 0 rgb(201 164 92 / 0.6); animation: halo-ping 2.6s ease-out infinite; }
+  @keyframes ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+  @keyframes halo-ping { 70%, 100% { box-shadow: 0 0 0 12px rgb(201 164 92 / 0); } }
+  /* Loops wait while off screen (Reveals.tsx sets data-off), so scrolling past them costs nothing. */
+  :is(.ticker, .spin-badge-words, .live-ping, .live-ping-slow)[data-off] { animation-play-state: paused; }
+
+  /* ---------- The room ---------- */
+  /* ---------- Diptych ---------- */
+  .lift img { transition: transform 1.4s var(--ease-out-quint); }
+  .lift:hover img { transform: scale(1.04); }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ticker, .spin-badge-words { animation: none !important; }
+  .drift-l, .drift-r, .hero-dim, .parallax img, .room-fig { animation: none !important; transform: none !important; }
+  .live-ping, .live-ping-slow { animation: none !important; }
+  .hero-depth, .hero-depth-words, .hero-img { transform: none !important; }
+  .hero-fill .hero-line-gold { animation: none !important; }
+}
+
+/* Smooth scrolling (Lenis) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Page changes cross-fade */
+::view-transition-old(root) { animation: 0.28s ease-out both vt-out; }
+::view-transition-new(root) { animation: 0.5s var(--ease-out-quint) 0.08s both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* Logo: on hover (and on keyboard focus of the home link) light comes up behind the artwork, as if a warm lamp behind
+   it had been switched on. Wide and faint, with a true gaussian falloff (the stops below are e^(-t²/2σ²), σ = 0.38)
+   and blurred on top, so it has no edge, no ring and no blotch; pale warm light rather than gold paint, which would
+   turn brown on charcoal. Nothing hugs the artwork's outline. */
+.logo-glow { position: relative; isolation: isolate; --glow-k: 1; }
+.logo-glow::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: var(--glow-inset, -45%);
+  background: radial-gradient(closest-side at var(--glow-at, 50% 44%),
+    rgb(255 228 172 / calc(0.17 * var(--glow-k))) 0%, rgb(255 226 168 / calc(0.159 * var(--glow-k))) 14%,
+    rgb(252 220 160 / calc(0.124 * var(--glow-k))) 30%, rgb(246 212 150 / calc(0.077 * var(--glow-k))) 48%,
+    rgb(240 204 140 / calc(0.037 * var(--glow-k))) 66%, rgb(236 198 132 / calc(0.015 * var(--glow-k))) 84%,
+    rgb(236 198 132 / 0) 100%);
+  filter: blur(40px);
+  opacity: 0; transform: scale(0.86);
+  transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+a:focus-visible > .logo-glow::before { opacity: 1; transform: scale(1); }
+@media (hover: hover) and (pointer: fine) {
+  .logo-glow:hover::before, a:hover > .logo-glow::before { opacity: 1; transform: scale(1); }
+}
+/* The large footer logo: a broader pool of light, and the metal itself brightens a little, as lit metal would. */
+.logo-glow-strong { --glow-k: 1.55; --glow-inset: -48% -44%; --glow-at: 50% 47%; }
+.logo-glow-strong img { transition: filter 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
+a:focus-visible > .logo-glow-strong img { filter: brightness(1.08) saturate(1.04); }
+@media (hover: hover) and (pointer: fine) {
+  .logo-glow-strong:hover img, a:hover > .logo-glow-strong img { filter: brightness(1.08) saturate(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-glow::before { transform: none; transition: opacity 0.2s linear; }
+  .logo-glow-strong img { transition: filter 0.2s linear; }
+}
+
+/* Horizontal pill rows scroll by touch or trackpad without showing a scrollbar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---------- Store ---------- */
+/* The floating category bar leaves with the header on the way down the page and comes back with it on the way up,
+   so it never sits over the products being read. */
+.store-chips { transition: transform 0.4s var(--ease-out-quint), opacity 0.3s ease-out; }
+html[data-chrome-hidden] .store-chips { transform: translateY(calc(-100% - 5.25rem)); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .store-chips { transition: opacity 0.2s; } html[data-chrome-hidden] .store-chips { transform: none; } }
+/* Product photos full screen: black, edge to edge, pinch-zoomable by the browser. */
+.photo-viewer { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: inherit; touch-action: pan-x pinch-zoom; }
+.photo-viewer::backdrop { background: #000; }
+/* The bag's count when something goes in: a quick lift and settle. */
+.bag-bump { animation: bag-bump 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes bag-bump { 0% { transform: scale(1); } 35% { transform: scale(1.45) translateY(-2px); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .bag-bump { animation: none; } }
+/* The store's big word: as wide as the column allows for its length (a condensed capital is about half an em wide),
+   capped so it stays a headline and never the whole screen. */
+.store-word {
+  font-size: min(calc((100vw - var(--rail) - 2 * var(--gutter)) / (var(--n) * 0.5)), 26vw, 11.5rem);
+  line-height: 0.8;
+}
+/* The studio ground every product stands on: a soft overhead light falling off to the black, the same in every
+   card and on every product page, so a range of different photos still reads as one set. */
+.studio { background: radial-gradient(120% 85% at 50% 0%, #232428 0%, #17181b 48%, #0e0e10 100%); }
+.studio-empty::after {
+  content: ""; position: absolute; left: 22%; right: 22%; bottom: 13%; height: 7%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent); pointer-events: none;
+}
+
+/* A second photo fades in on hover when the product has one. */
+.card-alt { opacity: 0; transition: opacity 0.6s var(--ease-out-quint); }
+.card:hover .card-alt { opacity: 1; }
+
+/* The label that follows the pointer over a product photo (ProductGrid sets --tx/--ty). A 2D transform: a 3D one made
+   every resting tag on the page (35 on the store's front) a GPU layer of its own. Touch screens never show it. */
+.card-tag {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none;
+  padding: 0.35rem 0.75rem; border-radius: 999px;
+  background: var(--color-bone); color: var(--color-ink); font-size: 0.8rem; font-weight: 600;
+  transform: translate(var(--tx, 1rem), var(--ty, 1rem)) scale(0.85);
+  opacity: 0;
+  transition: opacity 0.25s ease-out, transform 0.18s var(--ease-out-quint);
+}
+@media not ((hover: hover) and (pointer: fine)) { .card-tag { display: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .card-img[data-pointer="in"] .card-tag { opacity: 1; transform: translate(var(--tx, 1rem), var(--ty, 1rem)) scale(1); }
+  /* Spotlight: the product under the pointer stays lit, the rest of the row steps back. */
+  .spotlight .card { transition: opacity 0.45s var(--ease-out-quint), filter 0.45s var(--ease-out-quint); }
+  .spotlight:has(.card:hover) .card:not(:hover) { opacity: 0.35; filter: grayscale(0.7); }
+}
+/* The quick-add button sits over the cursor label's path, so the label steps aside when it is reached. */
+.card:has(button:hover) .card-tag { opacity: 0; }
+
+/* The product photo travels from the card into the product page. */
+::view-transition-group(.morph) { animation-duration: 0.55s; animation-timing-function: var(--ease-out-quint); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-tag { display: none; }
+  .spotlight .card, .card-alt { transition: none; }
+  ::view-transition-group(.morph) { animation: none; }
+}
+
+/* ---------- Pointer: the logo's gold, a slim black edge, rounded joins ---------- */
+/* Unlayered, so it wins over the cursor-pointer utility. Text fields keep the text cursor. */
+:root {
+  --cursor-default: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%27.35%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffe39a%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23e2b353%27/%3E%3Cstop offset=%271%27 stop-color=%27%23b98030%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%27M4.5 3.5 L4.5 23.5 L9.6 18.9 L13.1 26.6 L16.4 25.1 L13 17.6 L20 17.6 Z%27 fill=%27url(%23g)%27 stroke=%27%230b0b0c%27 stroke-width=%271.5%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") 4 3, auto;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%27.35%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffe39a%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23e2b353%27/%3E%3Cstop offset=%271%27 stop-color=%27%23b98030%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%27M4.5 3.5 L4.5 23.5 L9.6 18.9 L13.1 26.6 L16.4 25.1 L13 17.6 L20 17.6 Z%27 fill=%27url(%23g)%27 stroke=%27%230b0b0c%27 stroke-width=%271.5%27 stroke-linejoin=%27round%27/%3E%3Cpolygon points=%2725.0,17.5 26.5,21.4 30.7,21.6 27.5,24.3 28.5,28.4 25.0,26.1 21.5,28.4 22.5,24.3 19.3,21.6 23.5,21.4%27 fill=%27url(%23g)%27 stroke=%27%230b0b0c%27 stroke-width=%271.3%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") 4 3, pointer;
+}
+@media (pointer: fine) {
+  html { cursor: var(--cursor-default); }
+  a[href], button:not(:disabled), [role="button"], summary, label[for], select,
+  input[type="checkbox"], input[type="radio"], input[type="submit"], .cursor-pointer {
+    cursor: var(--cursor-pointer);
+  }
+  /* While something loads, the gold star turns where the pointer is (CursorFX draws it). */
+  html[data-busy], html[data-busy] * { cursor: none !important; }
+}
+
+/* The star sits on every page, so it must cost nothing while idle: hidden, and its turn paused.
+   A loop that keeps running, even on something nobody can see, makes the browser rebuild the
+   page's layers on every frame, and that is what made scrolling stutter. Paused (not removed),
+   it stops where it is as it fades, instead of snapping back to upright. */
+.cursor-star {
+  position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none;
+  width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  opacity: 0; visibility: hidden; transition: opacity 0.15s, visibility 0.15s;
+}
+html[data-busy] .cursor-star { opacity: 1; visibility: visible; }
+.cursor-star svg { width: 100%; height: 100%; animation: cursor-star-turn 0.9s linear infinite paused; }
+html[data-busy] .cursor-star svg { animation-play-state: running; }
+@keyframes cursor-star-turn { to { rotate: 1turn; } }
+
+/* Click: a small, quiet impact mark where the pointer lands. Hairlines in gold, gone in under half a second. */
+.punch-bang {
+  position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none;
+  width: 36px; height: 36px; margin: -18px 0 0 -18px;
+}
+.punch-bang svg { width: 100%; height: 100%; overflow: visible; }
+.punch-bang .bang-ring, .punch-bang .bang-lines { transform-origin: 50% 50%; transform-box: view-box; }
+.punch-bang .bang-ring { animation: bang-ring 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+.punch-bang .bang-lines { animation: bang-lines 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+@keyframes bang-ring {
+  0% { transform: scale(0.3); opacity: 1; }
+  40% { opacity: 0.85; }
+  100% { transform: scale(1); opacity: 0; }
+}
+@keyframes bang-lines {
+  0% { transform: scale(0.75) rotate(var(--r, 0deg)); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: scale(1.12) rotate(var(--r, 0deg)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor-star svg { animation-duration: 2.4s; }
+  .punch-bang { display: none; }
+}
+
+/* Sections far down the page skip layout and paint until they come near the screen.
+   "auto" remembers each section's real height once it has rendered, so the scrollbar settles. */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* ---------- Apparel mockups ---------- */
+/* The card's hover zoom is on the whole photograph (the picture), not the image inside it. It grows from the top edge:
+   the model's head sits close to the top of every mockup, so the hem gives way instead and the head stays in frame. */
+.card-img .mock img { transform: none !important; }
+.mock { transition: transform 1.1s var(--ease-out-quint); }
+.card-img .mock { transform-origin: 50% 0; }
+.card:hover .card-img .mock { transform: scale(1.045); }
+
+/* The viewer: a photograph still on its way stays hidden (the one underneath shows), then fades in once decoded.
+   The fade is the only motion, so reduced motion simply shows it. */
+.viewer-slot:not([data-loaded]) { opacity: 0 !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .viewer-slot[data-loaded] { animation: slot-in 0.42s cubic-bezier(0.25, 0.6, 0.3, 1); }
+}
+@keyframes slot-in { from { opacity: 0; } }
+
+/* ---------- The store's opening: the design titles in rows ---------- */
+/* Three rows wider than any screen, cut by its edges. Over the first stretch of scrolling they drift apart, the outline
+   rows one way and the gold row the other, each by a few letters of its own size (--d), so the motion is calm and the
+   same on every screen. The drift runs on the page's scroll timeline, on the compositor: it moves only while the page
+   does, frame for frame with it, and never waits on the main thread. The rows' box clips them on both axes: a moving
+   layer is assumed to reach anywhere its clip allows, and with only a sideways clip the browser had to lift everything
+   below the opening (banners, bar, footer) into layers of their own and check them every frame. Decorative: without
+   scroll-driven animations the rows stay still. */
+.store-hero { overflow-x: clip; }
+.store-rows { overflow: clip; padding-bottom: 0.06em; }
+.store-row { display: flex; width: max-content; white-space: nowrap; line-height: 0.86; transform: translateX(var(--x0, 0%)); }
+.store-row-item { display: inline-flex; align-items: center; }
+.store-row-line { color: transparent; -webkit-text-stroke: max(1px, 0.014em) rgb(236 232 223 / 0.42); }
+.store-row-star { flex: none; width: 0.3em; height: 0.3em; margin: 0 0.34em; color: #d8361f; }
+@keyframes store-row-drift { to { transform: translateX(calc(var(--x0, 0%) - var(--dir, 1) * var(--d, 1.5em))); } }
+@keyframes store-row-in { from { opacity: 0; translate: calc(var(--dir, 1) * 0.8em) 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* On arrival, each row slides in from the side it will drift towards, once (translate, so the drift's transform is free). */
+  .store-row { animation: store-row-in 1.4s var(--ease-out-quint) both; animation-delay: calc(var(--i, 0) * 90ms + 60ms); }
+  .store-row-gold { --dir: -1; }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .store-row {
+      animation: store-row-in 1.4s var(--ease-out-quint) both, store-row-drift linear both;
+      animation-delay: calc(var(--i, 0) * 90ms + 60ms), 0s;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0px 640px;
+    }
+    @media (max-width: 39.99rem) { .store-row { animation-range: normal, 0px 400px; } }
+  }
+}
+
+/* ---------- Type reel: a kit theme's kinds, rolling past a gold band ---------- */
+/* The stand-in for a kit banner's photograph (ThemeBanner's TypeReel). The reel is a size container, so the type is
+   sized to fit it: the longest kind across its width (--len letters) and about three lines down its height. Two
+   identical stacks move together: the outline one under a mask that fades top and bottom and has the band cut out of
+   it, the gold one inside the band, so a word turns gold exactly as it crosses the band's edge. */
+.reel-glow { background: radial-gradient(70% 58% at 50% 24%, color-mix(in oklab, var(--tone) 24%, transparent), transparent 72%); }
+.reel { position: absolute; inset: 5% 1.25rem 55% 1.25rem; overflow: clip; container-type: size; }
+.reel-lines, .reel-band { position: absolute; inset-inline: 0; --l: 0.94em; font-size: min(38cqh, 100cqw / (var(--len, 8) * 0.52 + 0.9)); }
+.reel-lines {
+  inset-block: 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 calc(50% - var(--l) / 2), transparent calc(50% - var(--l) / 2), transparent calc(50% + var(--l) / 2), #000 calc(50% + var(--l) / 2), #000 76%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 calc(50% - var(--l) / 2), transparent calc(50% - var(--l) / 2), transparent calc(50% + var(--l) / 2), #000 calc(50% + var(--l) / 2), #000 76%, transparent);
+}
+.reel-band { top: calc(50% - var(--l) / 2); height: var(--l); overflow: clip; }
+.reel-stack { position: absolute; left: 0; display: block; transform: translateY(calc(var(--l) * var(--n) * -1)); }
+.reel-lines .reel-stack { top: calc(50% - var(--l) / 2); }
+.reel-band .reel-stack { top: 0; }
+.reel-word { display: block; height: var(--l); line-height: var(--l); padding-left: 0.5em; white-space: nowrap; text-wrap: nowrap; }
+.reel-lines .reel-word { color: transparent; -webkit-text-stroke: max(1px, 0.014em) rgb(236 232 223 / 0.5); }
+.reel-star { position: absolute; left: 0.04em; top: 50%; width: 0.24em; height: 0.24em; translate: 0 -50%; color: #d8361f; }
+@media (min-width: 40rem) {
+  .reel-glow { background: radial-gradient(44% 80% at 74% 50%, color-mix(in oklab, var(--tone) 24%, transparent), transparent 72%); }
+  .reel { inset: 9% 5% 9% 50%; }
+  .reel-lines, .reel-band { font-size: min(30cqh, 100cqw / (var(--len, 8) * 0.52 + 0.9)); }
+}
+/* Each kind holds in the band, then the reel rolls on to the next (eased between stops). As the banner crosses the
+   screen it shows every kind once; a page's own banner (at the top) rolls over the first stretch of scrolling. */
+.banner { view-timeline: --banner; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .reel:is([data-stops="3"], [data-stops="4"], [data-stops="5"]) .reel-stack {
+      animation: reel-4 cubic-bezier(0.65, 0, 0.35, 1) both;
+      animation-timeline: --banner;
+      animation-range: cover 18% cover 82%;
+    }
+    .reel[data-stops="3"] .reel-stack { animation-name: reel-3; }
+    .reel[data-stops="5"] .reel-stack { animation-name: reel-5; }
+    .reel[data-lead] .reel-stack { animation-timeline: scroll(root block); animation-range: 0px 440px; }
+    @media (max-width: 39.99rem) { .reel[data-lead] .reel-stack { animation-range: 0px 340px; } }
+  }
+}
+@keyframes reel-3 {
+  0%, 21.74% { transform: translateY(calc(var(--l) * var(--n) * -1)); }
+  39.13%, 60.87% { transform: translateY(calc(var(--l) * (var(--n) + 1) * -1)); }
+  78.26%, 100% { transform: translateY(calc(var(--l) * (var(--n) + 2) * -1)); }
+}
+@keyframes reel-4 {
+  0%, 15.625% { transform: translateY(calc(var(--l) * var(--n) * -1)); }
+  28.125%, 43.75% { transform: translateY(calc(var(--l) * (var(--n) + 1) * -1)); }
+  56.25%, 71.875% { transform: translateY(calc(var(--l) * (var(--n) + 2) * -1)); }
+  84.375%, 100% { transform: translateY(calc(var(--l) * (var(--n) + 3) * -1)); }
+}
+@keyframes reel-5 {
+  0%, 12.195% { transform: translateY(calc(var(--l) * var(--n) * -1)); }
+  21.951%, 34.146% { transform: translateY(calc(var(--l) * (var(--n) + 1) * -1)); }
+  43.902%, 56.098% { transform: translateY(calc(var(--l) * (var(--n) + 2) * -1)); }
+  65.854%, 78.049% { transform: translateY(calc(var(--l) * (var(--n) + 3) * -1)); }
+  87.805%, 100% { transform: translateY(calc(var(--l) * (var(--n) + 4) * -1)); }
+}
+
+/* ---------- Poster wall: a range's designs as torn posters, fanned ---------- */
+/* Every poster stands on the same spot and is pushed out by its place from the middle (--k; --k2 = k², which lowers the
+   outer ones on an arc; --a = |k|, which sets each one further back). The middle one is in front, whole, largest and
+   brightest; each further one is smaller, a little darker and turned a little more, half behind its neighbour, with a
+   tight shadow along its ragged edge. The depth is what makes the fan read as separate posters rather than one strip. */
+.poster-glow { background: radial-gradient(50% 72% at 72% 44%, color-mix(in oklab, var(--tone) 26%, transparent), transparent 70%); }
+.poster-wall { position: absolute; inset: 0; --x: 50%; --y: 5%; --ty: 0%; --w: 27%; --step: 58%; --rot: 6.5deg; --drop: 3%; --depth: 0.13; }
+@media (min-width: 40rem) { .poster-wall { --x: 73%; --y: 50%; --ty: -50%; --w: 17.5%; } }
+@media (min-width: 64rem) { .poster-wall { --x: 72.5%; --w: 16.4%; } }
+.poster {
+  position: absolute; left: var(--x); top: var(--y); width: var(--w); aspect-ratio: 1122 / 1402;
+  z-index: calc(10 - var(--k2));
+  transform: translate(-50%, var(--ty)) translateX(calc(var(--k) * var(--step))) translateY(calc(var(--k2) * var(--drop))) rotate(calc(var(--k) * var(--rot))) scale(calc(1 - var(--a, 0) * var(--depth)));
+  transition: transform 0.9s var(--ease-out-quint);
+}
+.poster img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(calc(1 - var(--a, 0) * 0.17)) drop-shadow(0 0.2rem 0.35rem rgb(0 0 0 / 0.75)) drop-shadow(0 1.1rem 1.6rem rgb(0 0 0 / 0.55)); }
+@media (hover: hover) and (pointer: fine) {
+  /* Pointed at, the fan opens a little and lifts. */
+  .banner:hover .poster { transform: translate(-50%, var(--ty)) translateX(calc(var(--k) * var(--step) * 1.14)) translateY(calc(var(--k2) * var(--drop) - 3%)) rotate(calc(var(--k) * var(--rot) * 1.25)) scale(calc(1 - var(--a, 0) * var(--depth))); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Scrolled into view, the posters rise into place (translate, so the fan's transform stays free for the hover). */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .poster { animation: poster-in linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .poster { transition: none; } }
+@keyframes poster-in { from { opacity: 0; translate: 0 18%; } }
+
+/* ---------- Banners ---------- */
+.banner .banner-img { transition: transform 1.4s var(--ease-out-quint); }
+.banner:hover .banner-img { transform: scale(1.03); }
+.banner-piece { transition: transform 1.2s var(--ease-out-quint); animation: piece-in 1.2s var(--ease-out-quint) both; animation-delay: calc(var(--i, 0) * 90ms + 120ms); }
+.banner:hover .banner-piece { transform: translateY(-2%); }
+@keyframes piece-in { from { opacity: 0; transform: translateY(6%); } }
+
+/* ---------- Gear figure ---------- */
+/* Each point sits on its spot (the dot's centre on --x/--y), its label to one side. */
+.gear-spot { left: var(--x); top: var(--y); transform: translate(-0.875rem, -50%); }
+.gear-spot[data-side="left"] { transform: translate(calc(-100% + 0.875rem), -50%); }
+/* Depth (TiltFigure): the figure turns a few degrees under the pointer and the points float 70px in front of it, so
+   they slide against him. Seen through a 1400px perspective, 70px nearer reads 1400/1330 larger and further from the
+   centre, so each point is placed 0.95 of the way out from the centre to land back on its spot at rest. */
+.tilt { transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 0.9s var(--ease-out-quint); }
+.tilt .gear-spot { translate: 0 0 70px; left: calc(50% + (var(--x) - 50%) * 0.95); top: calc(50% + (var(--y) - 50%) * 0.95); }
+@media (prefers-reduced-motion: reduce) { .tilt { transform: perspective(1400px); transition: none; } }
+.gear-dot { background: rgb(201 164 92 / 0.18); box-shadow: 0 0 0 1px rgb(201 164 92 / 0.55); transition: background-color 0.3s, transform 0.3s var(--ease-out-quint); }
+/* Three pulses say "these can be tapped", then the dots rest. A pulse that never ends would make
+   the browser redraw the page on every frame for as long as it is open. */
+.gear-dot::after { content: ""; position: absolute; inset: 0; border-radius: 999px; box-shadow: 0 0 0 1px rgb(201 164 92 / 0.5); animation: gear-ping 2.6s ease-out 3; }
+.gear-label { transition: background-color 0.3s, color 0.3s; }
+.gear-spot:focus-visible .gear-dot { background: rgb(201 164 92 / 0.4); transform: scale(1.12); }
+.gear-spot:focus-visible .gear-label, .gear-spot:active .gear-label { background: var(--color-gold); color: var(--color-ink); }
+.gear-spot:active .gear-dot { transform: scale(0.92); transition-duration: 0.1s; }
+@media (hover: hover) and (pointer: fine) {
+  .gear-spot:hover .gear-dot { background: rgb(201 164 92 / 0.4); transform: scale(1.12); }
+  .gear-spot:hover .gear-label { background: var(--color-gold); color: var(--color-ink); }
+}
+.gear-spot:focus-visible { outline: none; }
+@keyframes gear-ping { from { transform: scale(1); opacity: 1; } to { transform: scale(2.1); opacity: 0; } }
+
+/* ---------- Filter sheet (phones) ---------- */
+dialog.filter-sheet {
+  margin: auto 0 0 0; width: 100vw; max-width: none; padding: 0; border: 0;
+  border-top: 1px solid var(--color-line); border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--color-coal);
+}
+dialog.filter-sheet::backdrop { background: rgb(0 0 0 / 0.6); backdrop-filter: blur(3px); }
+dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
+@keyframes rise-sheet { from { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mock, .banner .banner-img, .banner-piece { transition: none; animation: none; }
+  .gear-dot::after { animation: none; }
+}
+
+/* ================= The app shell on a phone ================= */
+/* Measurements follow current iOS: a 56px bar on top, a floating 62px glass tab bar inset from the edges, sheets on
+   the iOS presentation curve. Desktops keep their header, rail and drawer. */
+@layer components {
+  :root {
+    --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+    --bar-h: 3.5rem;
+    --tab-h: 3.875rem;
+    --tab-inset: 1rem;
+    --tab-bottom: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 0.625rem));
+    /* What the tab bar takes from the foot of the screen, for content that must stay clear of it. */
+    --dock: calc(var(--tab-bottom) + var(--tab-h) + 0.75rem);
+  }
+
+  /* ---------- Top bar ---------- */
+  .site-header { padding-top: env(safe-area-inset-top, 0px); }
+  .bar-row { height: var(--bar-h); }
+  @media (min-width: 64rem) { .bar-row { height: 4.5rem; } }
+
+  /* Desktop links. Up to 1280px they sit between the logo and the buttons; from there Store is dead centre of the
+     page beside the rail (left: half the window plus half the rail), and the two sides take equal columns (1fr each,
+     sized to the wider side), so the gaps either side of Store match. */
+  .desk-nav { display: none; }
+  .desk-nav-side { display: flex; align-items: center; gap: 0.25rem; }
+  @media (min-width: 64rem) { .desk-nav { display: flex; align-items: center; gap: 0.25rem; } }
+  @media (min-width: 80rem) {
+    .desk-nav {
+      display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 0.25rem;
+      position: absolute; top: 50%; left: calc(50% + var(--rail) / 2); translate: -50% -50%;
+    }
+    .desk-nav-side:first-child { justify-content: flex-end; }
+  }
+
+  /* The links: quiet bone type that brightens on hover, with a short gold rule drawn out from the centre; the page
+     you're on keeps its rule. Each link is padded like a pill, so the gaps between words match along the bar.
+     Store stays the one that stands out (below). */
+  .nav-link, .nav-store {
+    position: relative; display: inline-flex; align-items: center; white-space: nowrap; border-radius: 999px;
+    font-size: 0.9375rem; line-height: 1; letter-spacing: 0.005em;
+    transition: color 0.2s ease-out;
+  }
+  .nav-link { height: 2.5rem; padding: 0 0.875rem; font-weight: 500; color: rgb(236 232 223 / 0.68); }
+  .nav-link::after {
+    content: ""; position: absolute; left: 0.875rem; right: 0.875rem; bottom: 0.45rem; height: 2px; border-radius: 2px;
+    background: var(--color-gold); transform: scaleX(0); transition: transform 0.45s var(--ease-out-quint);
+  }
+  .nav-link[aria-current="page"] { color: var(--color-bone); }
+  .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+  /* Store: the one link that stands apart. A capsule of black enamel in a machined gold ring, the ring lit like polished
+     metal (a conic gradient, so the light sits at two points rather than in bands, and never drops so dark that the
+     line seems to break), and the word in small tracked capitals in a soft champagne gold. A faint second hairline
+     just outside the ring softens its edge on ordinary screens. On hover the light glides slowly round the ring, the
+     letters brighten as it passes and a warm glow rises inside; the page you're on keeps the glow. */
+  .nav-store {
+    isolation: isolate; overflow: hidden; height: 2.25rem; margin-inline: 0.5rem;
+    padding: 0 calc(1.2rem - 0.2em) 0 1.2rem; /* tracking adds space after the last letter: the right side gives it back */
+    font-size: 0.75rem; font-weight: 600; font-stretch: 108%; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--color-gold-hi);
+    border: 1px solid transparent;
+    background:
+      linear-gradient(to bottom, rgb(255 236 196 / 0.06), rgb(255 236 196 / 0) 60%) padding-box,
+      linear-gradient(to bottom, #16130e, #0d0c0a) padding-box,
+      conic-gradient(from var(--ring), #9b7a43, #f6e2b0 10%, #d8b672 21%, #a8864d 33%, #85693c 45%, #a8864d 56%, #efd9a6 66%, #c9a45c 78%, #9b7a43) border-box;
+    box-shadow: 0 0 0 1px rgb(201 164 92 / 0.08), 0 8px 26px -14px rgb(201 164 92 / 0);
+    transition: --ring 1.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.9s var(--ease-out-quint), scale 0.25s var(--ease-out-quint);
+  }
+  /* Twice the label's height: the lower half is the gold at rest, the upper half the same gold lit; hover slides up. */
+  .nav-store-label {
+    background: linear-gradient(to bottom, #fff8e4 0%, #f3dfb0 25%, #f5e3b8 50%, #ead09a 75%, #dabb7e 100%) 0 100% / 100% 200%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    transition: background-position 0.9s var(--ease-out-quint);
+  }
+  .nav-store::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: radial-gradient(80% 110% at 50% 125%, rgb(233 196 124 / 0.18), transparent 70%);
+    opacity: 0; transition: opacity 0.9s var(--ease-out-quint);
+  }
+  .nav-store[aria-current="page"]::before { opacity: 1; }
+  .nav-store[aria-current="page"] .nav-store-label { background-position: 0 0; }
+  .nav-store:active { scale: 0.97; }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover { color: var(--color-bone); }
+    .nav-link:hover::after { transform: scaleX(1); }
+    .nav-store:hover { --ring: 395deg; box-shadow: 0 0 0 1px rgb(201 164 92 / 0.14), 0 8px 26px -14px rgb(201 164 92 / 0.4); }
+    .nav-store:hover::before { opacity: 1; }
+    .nav-store:hover .nav-store-label { background-position: 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nav-store { transition: box-shadow 0.9s var(--ease-out-quint), scale 0.25s var(--ease-out-quint); } }
+  /* 1024–1279px: the links share the bar with the logo and the buttons, so they sit a little closer (and the logo
+     is a touch smaller and the button says "Apply": see Logo.tsx and SiteChrome.tsx). */
+  @media (min-width: 64rem) and (max-width: 79.98rem) {
+    .nav-link { padding: 0 0.65rem; font-size: 0.9rem; }
+    .nav-link::after { left: 0.65rem; right: 0.65rem; }
+    .nav-store { padding: 0 calc(1rem - 0.2em) 0 1rem; margin-inline: 0.35rem; }
+  }
+  .nav-link:active::after { transform: scaleX(1); }
+  .nav-link:focus-visible, .nav-store:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .nav-link::after { transition: none; } }
+
+  /* Phones: once the page moves under the bar it blurs and darkens into it, fading out at the bar's foot: the scroll
+     edge of an iOS app, not a solid band. */
+  .bar-edge {
+    position: absolute; inset: 0 0 -1.5rem 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, rgb(10 10 11 / 0.95), rgb(10 10 11 / 0.86) 55%, rgb(10 10 11 / 0));
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent);
+    mask-image: linear-gradient(to bottom, #000 58%, transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+  .site-header[data-scrolled="true"] .bar-edge { opacity: 1; }
+
+  /* Round glass buttons: Back in the bar, the sheets' close button. */
+  .glass-button {
+    display: grid; place-items: center; flex: none; border-radius: 999px; color: var(--color-bone);
+    background: rgb(40 40 44 / 0.55);
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+    backdrop-filter: blur(12px) saturate(1.5);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.07);
+    transition: transform 0.15s ease-out, background-color 0.2s;
+    touch-action: manipulation;
+  }
+  .glass-button:active { transform: scale(0.9); background: rgb(58 58 64 / 0.7); }
+  /* The account corner: a glass circle on a phone, a ringed circle the height of the Apply button on a desktop. */
+  .bar-account {
+    display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 999px;
+    color: var(--color-bone); background: rgb(40 40 44 / 0.55);
+    -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    transition: transform 0.15s ease-out, background-color 0.25s, box-shadow 0.25s, color 0.25s;
+  }
+  .bar-account:active { transform: scale(0.9); }
+  .bar-account[aria-current="page"] { color: var(--color-gold-hi); box-shadow: inset 0 0 0 1px rgb(201 164 92 / 0.6); }
+  @media (min-width: 64rem) {
+    .bar-account { width: 2.75rem; height: 2.75rem; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--color-line); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .bar-account:hover { color: var(--color-gold-hi); background: rgb(255 255 255 / 0.05); box-shadow: inset 0 0 0 1px rgb(201 164 92 / 0.6); }
+  }
+  .bar-back { width: 2.5rem; height: 2.5rem; margin-left: -0.3rem; animation: bar-item-in 0.35s var(--ease-ios) both; }
+  @keyframes bar-item-in { from { opacity: 0; transform: translateX(0.5rem); } }
+
+  /* The page's title, centred, once its own heading has gone up under the bar. */
+  .bar-title {
+    position: absolute; left: 50%; top: 50%; margin: 0;
+    max-width: calc(100% - 2 * var(--gutter) - 11rem);
+    translate: -50% -50%;
+    font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.005em; line-height: 1.25;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    opacity: 0; transform: translateY(0.4rem);
+    transition: opacity 0.25s ease-out, transform 0.4s var(--ease-ios);
+    pointer-events: none;
+  }
+  .bar-title[data-shown="true"] { opacity: 1; transform: none; }
+
+  /* Apply: the bar's one tinted button. On a phone it steps aside while the page's own apply button is on screen. */
+  .bar-apply { min-height: 2.25rem; padding: 0 1rem; font-size: 0.9rem; transition: opacity 0.25s ease-out, transform 0.35s var(--ease-ios), background-color 0.25s; }
+  @media (min-width: 64rem) { .bar-apply { min-height: 2.75rem; padding: 0 1.25rem; font-size: 0.98rem; } }
+  @media (max-width: 63.99rem) {
+    .bar-apply[data-cta-visible="true"] { opacity: 0; transform: scale(0.85); pointer-events: none; }
+  }
+
+  /* ---------- Tab bar ---------- */
+  .tab-bar {
+    --w: calc((100vw - 2 * var(--tab-inset)) / 5);
+    position: fixed; z-index: 45;
+    left: var(--tab-inset); right: var(--tab-inset); bottom: var(--tab-bottom);
+    height: var(--tab-h);
+    transition: translate 0.45s var(--ease-ios), opacity 0.3s ease-out;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .tab-bar[data-hidden="true"] { translate: 0 calc(100% + 2rem); opacity: 0; pointer-events: none; }
+  .tab-glass {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
+    border-radius: 999px;
+    background: rgb(26 26 29 / 0.7);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.1), 0 16px 36px -14px rgb(0 0 0 / 0.9);
+    transition: width 0.5s var(--ease-ios);
+  }
+  .tab-bar[data-min="true"] .tab-glass { width: var(--tab-h); }
+  /* The lens behind the current tab slides to the next one. */
+  .tab-lens {
+    position: absolute; top: 0.3rem; bottom: 0.3rem; left: 0.3rem;
+    width: calc(var(--w) - 0.6rem);
+    border-radius: 999px; background: rgb(255 255 255 / 0.085);
+    translate: calc(var(--i) * var(--w)) 0;
+    transition: translate 0.5s var(--ease-ios), width 0.5s var(--ease-ios);
+  }
+  .tab-bar[data-min="true"] .tab-lens { translate: 0 0; width: calc(var(--tab-h) - 0.6rem); }
+  .tab-items { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 100%; }
+  .tab-cell { display: grid; transition: opacity 0.3s ease-out, translate 0.5s var(--ease-ios); }
+  .tab-bar[data-min="true"] .tab-cell:not([data-active="true"]) { opacity: 0; pointer-events: none; }
+  /* Shrunk, only the circle takes taps: the rest of the row belongs to the page and the small player beside it. */
+  .tab-bar[data-min="true"] { pointer-events: none; }
+  .tab-bar[data-min="true"] .tab-cell[data-active="true"] { pointer-events: auto; }
+  /* Shrunk, the current tab moves into the circle at the leading corner. */
+  .tab-bar[data-min="true"] .tab-cell[data-active="true"] { translate: calc(var(--tab-h) / 2 - (var(--i) + 0.5) * var(--w)) 0; }
+  .tab-item {
+    display: grid; place-items: center; align-content: center; gap: 0.2rem;
+    color: rgb(236 232 223 / 0.62); touch-action: manipulation;
+  }
+  .tab-cell[data-active="true"] .tab-item { color: var(--color-gold-hi); }
+  .tab-icon { display: grid; place-items: center; transition: transform 0.12s ease-out, translate 0.5s var(--ease-ios); }
+  .tab-item:active .tab-icon { transform: scale(0.86); }
+  .tab-label { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1; transition: opacity 0.25s; }
+  .tab-bar[data-min="true"] .tab-label { opacity: 0; }
+  .tab-bar[data-min="true"] .tab-cell[data-active="true"] .tab-icon { translate: 0 0.42rem; }
+  .tab-badge {
+    position: absolute; top: -0.4rem; right: -0.65rem; display: grid; place-items: center;
+    min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px;
+    background: var(--color-gold); color: var(--color-ink); font-size: 0.66rem; font-weight: 700;
+    box-shadow: 0 0 0 2px #1a1a1d;
+  }
+
+  /* ---------- Sheets ---------- */
+  .sheet-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem 1.25rem 0.85rem; }
+  .sheet-grabber { position: absolute; left: 50%; top: 0.45rem; width: 2.25rem; height: 0.3125rem; translate: -50% 0; border-radius: 999px; background: rgb(236 232 223 / 0.26); }
+  .sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 1rem calc(1.75rem + env(safe-area-inset-bottom, 0px)); }
+  .sheet-scroll { min-height: 0; }
+  @media (min-width: 64rem) { .sheet-grabber { display: none; } }
+  @media (max-width: 63.99rem) {
+    .sheet-head { touch-action: none; }
+    .sheet-foot { padding-bottom: max(1.25rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem)); }
+  }
+
+  /* Grouped rows, as in a native settings list. */
+  .list-group { border-radius: 1rem; background: rgb(255 255 255 / 0.045); overflow: hidden; }
+  .list-row {
+    position: relative; display: flex; align-items: center; gap: 0.85rem; min-height: 3.25rem; padding: 0.55rem 1rem;
+    font-weight: 550; transition: background-color 0.15s; touch-action: manipulation; -webkit-touch-callout: none;
+  }
+  .list-group > li + li > .list-row::before { content: ""; position: absolute; top: 0; left: 1rem; right: 0; height: 1px; background: rgb(236 232 223 / 0.08); }
+  .list-group > li + li > .list-row:has(picture)::before { left: 4.1rem; }
+  .list-row:active { background: rgb(255 255 255 / 0.07); }
+
+  /* ---------- The schedule (home): a day picker, then that day's class times ---------- */
+  .sched { display: grid; gap: 1.5rem; padding: 1.25rem; border-radius: 1.5rem; background: rgb(255 255 255 / 0.035); box-shadow: inset 0 0 0 1px var(--color-line); }
+  @media (min-width: 40rem) { .sched { padding: 1.75rem; gap: 1.75rem; } }
+  /* A segmented control: seven equal days, the chosen one lifted in bone. */
+  .sched-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; padding: 0.25rem; border-radius: 1rem; background: rgb(0 0 0 / 0.35); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05); }
+  .sched-day {
+    display: grid; justify-items: center; gap: 0.3rem; padding: 0.6rem 0 0.45rem; border-radius: 0.75rem;
+    font-size: 0.85rem; font-weight: 650; letter-spacing: 0.01em; color: color-mix(in oklab, var(--color-bone) 72%, transparent);
+    transition: background-color 0.2s, color 0.2s, transform 0.12s ease-out; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  .sched-day[data-today="true"] { color: var(--color-gold-hi); }
+  .sched-day[aria-selected="true"] { background: var(--color-bone); color: var(--color-ink); box-shadow: 0 6px 18px -10px rgb(0 0 0 / 0.8); }
+  .sched-day:active { transform: scale(0.95); }
+  .sched-mark { display: grid; place-items: center; height: 0.375rem; }
+  .sched-mark i { display: block; width: 0.375rem; height: 0.375rem; border-radius: 999px; }
+  .sched-day[aria-selected="true"] .sched-mark i.bg-gold { background: var(--color-ink); }
+  .sched-legend { display: flex; align-items: center; justify-content: flex-end; gap: 0.45rem; padding-right: 0.35rem; font-size: 0.78rem; color: var(--color-mute); }
+  .sched-legend i { display: block; width: 0.375rem; height: 0.375rem; border-radius: 999px; }
+  .sched-panel { animation: sched-in 0.4s var(--ease-out-quint); }
+  @keyframes sched-in { from { opacity: 0; translate: 0 0.35rem; } }
+  /* Class start times: today's finished ones fade, the one on now is ringed, the next one is gold. */
+  .sched-times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.375rem; }
+  @media (min-width: 30rem) { .sched-times { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+  .sched-time { display: grid; place-items: center; min-height: 2.6rem; border-radius: 0.7rem; background: rgb(255 255 255 / 0.045); font-size: 0.9rem; font-weight: 600; color: color-mix(in oklab, var(--color-bone) 88%, transparent); }
+  .sched-time[data-state="past"] { opacity: 0.32; }
+  .sched-time[data-state="live"] { box-shadow: inset 0 0 0 1.5px var(--color-gold); color: var(--color-gold-hi); background: rgb(201 164 92 / 0.08); }
+  .sched-time[data-state="next"] { background: var(--color-gold); color: var(--color-ink); }
+  @media (hover: hover) and (pointer: fine) {
+    .sched-day:not([aria-selected="true"]):hover { background: rgb(255 255 255 / 0.06); color: var(--color-bone); }
+    .sched .list-row:hover { background: rgb(255 255 255 / 0.05); }
+  }
+  @media (prefers-reduced-motion: reduce) { .sched-panel { animation: none; } }
+
+  /* Quantity stepper. */
+  .stepper { display: inline-flex; align-items: center; height: 2.5rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--color-line); }
+  .stepper button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; transition: background-color 0.15s, transform 0.12s; touch-action: manipulation; }
+  .stepper button:active { background: rgb(255 255 255 / 0.08); transform: scale(0.9); }
+
+  .press-row { transition: transform 0.15s ease-out, background-color 0.15s; }
+  .press-row:active { transform: scale(0.98); background: rgb(255 255 255 / 0.07); }
+}
+
+/* Sheets rise from the bottom on a phone (the cart, the menu); the desktop keeps its drawer and full-screen menu. */
+@media (max-width: 63.99rem) {
+  dialog.sheet, dialog.menu {
+    margin: auto 0 0 0; width: 100%; max-width: none; padding: 0; border: 0;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: #141416;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 -20px 60px -20px rgb(0 0 0 / 0.8);
+    overscroll-behavior: contain;
+  }
+  /* The cart is as tall as what it holds; the menu takes the large detent. Both leave a strip of the page showing. */
+  dialog.sheet { height: auto; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 2.75rem); }
+  dialog.sheet .sheet-frame { height: auto; max-height: inherit; }
+  dialog.menu { height: calc(100dvh - env(safe-area-inset-top, 0px) - 2.75rem); }
+  dialog[open].sheet, dialog[open].menu { animation: rise-sheet 0.5s var(--ease-ios); }
+  dialog.sheet::backdrop, dialog.menu::backdrop, dialog.filter-sheet::backdrop {
+    background: rgb(0 0 0 / calc(0.55 - var(--drag, 0) * 0.45));
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  dialog[data-dragging] { transition: none; will-change: translate; }
+  dialog[data-settling] { transition: translate 0.5s var(--ease-ios); }
+  dialog[data-closing]:is(.sheet, .menu, .filter-sheet) { animation: sheet-down 0.34s var(--ease-ios) forwards; }
+  /* An open sheet is its own picture in a page change, so it can drop away while the new page arrives. */
+  dialog[open]:is(.sheet, .menu, .filter-sheet) { view-transition-name: sheet; }
+}
+dialog[data-closing].sheet { animation: sheet-out-right 0.34s var(--ease-out-quint) forwards; }
+dialog[data-closing].menu { animation: fade-out 0.25s ease-out forwards; }
+dialog[data-closing]::backdrop { animation: fade-out 0.3s ease-out forwards; }
+@keyframes sheet-down { to { transform: translateY(100%); } }
+@keyframes sheet-out-right { to { transform: translateX(100%); } }
+@keyframes fade-out { to { opacity: 0; } }
+/* The page underneath doesn't scroll while a sheet or dialog is open. */
+html:has(dialog:modal) { overflow: hidden; }
+dialog:modal { overscroll-behavior: contain; }
+
+/* ---------- Page changes ---------- */
+/* The bars hold still while the page changes beneath them; only what's in them updates. */
+.site-header { view-transition-name: nav-bar; }
+.site-rail { view-transition-name: rail; }
+.tab-bar { view-transition-name: tab-bar; }
+::view-transition-group(nav-bar), ::view-transition-group(rail), ::view-transition-group(tab-bar) { animation: none; z-index: 50; }
+::view-transition-old(nav-bar), ::view-transition-old(rail), ::view-transition-old(tab-bar) { display: none; }
+::view-transition-new(nav-bar), ::view-transition-new(rail), ::view-transition-new(tab-bar) { animation: none; }
+::view-transition-group(sheet) { animation: none; z-index: 60; }
+::view-transition-old(sheet) { animation: 0.36s var(--ease-ios) both sheet-drop; }
+::view-transition-new(sheet) { animation: none; }
+@keyframes sheet-drop { to { translate: 0 100%; } }
+/* Taps go through to the page while it animates. */
+::view-transition { pointer-events: none; }
+
+/* Phones move like an app: a page you open slides in from the right over the one you were on, which drifts left and
+   dims; Back slides it away again; tabs cross-fade. The curve is the iOS presentation curve. */
+@media (max-width: 63.99rem) {
+  html[data-nav="forward"]::view-transition-old(root) { animation: 0.5s var(--ease-ios) both page-recede; mix-blend-mode: normal; }
+  html[data-nav="forward"]::view-transition-new(root) { animation: 0.5s var(--ease-ios) both page-enter; mix-blend-mode: normal; box-shadow: -1.5rem 0 3rem rgb(0 0 0 / 0.6); }
+  html[data-nav="back"]::view-transition-old(root) { animation: 0.42s var(--ease-ios) both page-leave; mix-blend-mode: normal; z-index: 1; box-shadow: -1.5rem 0 3rem rgb(0 0 0 / 0.6); }
+  html[data-nav="back"]::view-transition-new(root) { animation: 0.42s var(--ease-ios) both page-return; mix-blend-mode: normal; }
+  html[data-nav="tab"]::view-transition-old(root) { animation: 0.16s ease-out both vt-out; }
+  html[data-nav="tab"]::view-transition-new(root) { animation: 0.26s ease-out both fade-in; }
+}
+@keyframes page-recede { to { translate: -30% 0; filter: brightness(0.6); } }
+@keyframes page-enter { from { translate: 100% 0; } }
+@keyframes page-leave { to { translate: 100% 0; } }
+@keyframes page-return { from { translate: -30% 0; filter: brightness(0.6); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+  .tab-bar, .tab-glass, .tab-lens, .tab-cell, .tab-icon, .bar-title, .bar-apply, .bar-back { transition: none; animation: none; }
+}
+
+/* ---------- Touch ---------- */
+/* No grey flash on tap (every control has its own pressed state), no double-tap delay on controls, no text selection
+   or callout when a control is held. Body copy stays selectable. */
+html { -webkit-tap-highlight-color: transparent; }
+/* Chrome on Android: pulling down at the top doesn't reload the page; the page's own stretch stays. */
+html { overscroll-behavior-y: contain; }
+a, button, summary, label, select, [role="button"], input[type="checkbox"], input[type="radio"] { touch-action: manipulation; }
+button, summary, [role="button"], .btn, .chip { -webkit-user-select: none; user-select: none; }
+/* iOS zooms into any field set below 16px. */
+@media (pointer: coarse) { input, textarea, select { font-size: max(16px, 1em) !important; } }
+/* The foot of every page clears the tab bar. */
+@media (max-width: 63.99rem) { body { padding-bottom: var(--dock); } }
+
+/* The Store pill's ring light (see .nav-store): registered so it can glide round on hover. */
+@property --ring { syntax: "<angle>"; inherits: false; initial-value: 215deg; }
+
+/* ---------- Theme song ---------- */
+/* "Hear the sound": a play button and a live equalizer on one line, as tall as the buttons above it and exactly as
+   wide as their row, with the title and the time under the bars. The bars are drawn on a canvas (ThemeSound.tsx):
+   waiting, they breathe in the song's own shape and the whole line is one button; playing, they light up gold and
+   move with the music, the kick beside the button and the air at the far end, bright gold up to where the song is.
+   The button's rim turns to machined gold and turns slowly while it plays, and the button beats with the kick. Hover
+   shows where a press would land; press or drag along the bars to move through the song. */
+@layer components {
+  .sound {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-rows: 3rem auto;
+    column-gap: 0.875rem;
+    row-gap: 0.55rem;
+    align-items: center;
+  }
+  .sound-toggle { display: block; border-radius: 999px; }
+  /* Before the first press: the whole line answers, and the focus ring goes round all of it. */
+  .sound:not([data-started]) .sound-toggle::after { content: ""; position: absolute; z-index: 2; inset: -0.4rem -0.6rem; border-radius: 1.4rem; }
+  .sound:not([data-started]) .sound-toggle:focus-visible { outline: none; }
+  .sound:not([data-started]) .sound-toggle:focus-visible::after { outline: 2px solid var(--color-gold); outline-offset: 0; }
+
+  .sound-disc {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    transition: background-color 0.5s var(--ease-out-quint), scale 0.25s var(--ease-out-quint);
+  }
+  .sound-toggle:active .sound-disc { scale: 0.93; }
+  [data-state="loading"] .sound-disc, [data-state="on"] .sound-disc { background-color: rgb(201 164 92 / 0.12); }
+  /* Warm light behind the button that swells with the kick drum (its opacity is set as the song plays). */
+  .sound-glow {
+    position: absolute;
+    z-index: -1;
+    inset: -55%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(226 186 110 / 0.42), rgb(201 164 92 / 0.12) 55%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The rim: the same hairline as the outline button above, and a gold arc over it in the small player. */
+  .sound-ring { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; overflow: visible; pointer-events: none; }
+  .sound-ring circle { fill: none; }
+  .sound-ring-track { stroke: rgb(236 232 223 / 0.35); stroke-width: 1; transition: stroke 0.5s var(--ease-out-quint); }
+  [data-state="loading"] .sound-ring-track, [data-state="on"] .sound-ring-track { stroke: rgb(201 164 92 / 0.55); }
+  .sound-ring-fill {
+    stroke: var(--color-gold-hi); stroke-width: 1.5; stroke-linecap: round;
+    stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--p));
+    opacity: 0; transition: opacity 0.5s var(--ease-out-quint);
+  }
+  .sound-float .sound-ring-fill { opacity: 1; }
+  /* Waiting for the first notes: a short arc runs round the rim. */
+  [data-state="loading"] .sound-ring-fill { opacity: 1; stroke-dasharray: 0.2 0.8; stroke-dashoffset: 0; transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state="loading"] .sound-ring-fill { animation: sound-spin 0.9s linear infinite; }
+  }
+  /* Playing, the rim becomes the Store button's machined gold and turns slowly, like a record. */
+  .sound-spin {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(#9b7a43, #f6e2b0 10%, #d8b672 21%, #a8864d 33%, #85693c 45%, #a8864d 56%, #efd9a6 66%, #c9a45c 78%, #9b7a43);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+    opacity: 0;
+    animation: sound-spin 8s linear infinite paused;
+    transition: opacity 0.6s var(--ease-out-quint);
+    pointer-events: none;
+  }
+  .sound[data-state="on"] .sound-spin { opacity: 1; animation-play-state: running; }
+  .sound[data-state="on"] .sound-ring-track { stroke: transparent; }
+
+  /* Play, pause and the small player's bars share one spot and trade places. */
+  .sound-glyphs { display: grid; place-items: center; width: 1.1rem; height: 1.1rem; color: var(--color-bone); transition: color 0.4s var(--ease-out-quint); }
+  .sound-glyphs > * { grid-area: 1 / 1; transition: opacity 0.3s var(--ease-out-quint), scale 0.45s var(--ease-out-quint); }
+  [data-state="loading"] .sound-glyphs, [data-state="on"] .sound-glyphs { color: var(--color-gold-hi); }
+  .g-play, .g-pause { width: 1rem; height: 1rem; fill: currentColor; }
+  .g-play { translate: 0.07rem 0; } /* a triangle's weight sits left of its box: nudged to look centred */
+  .g-pause, .sound-mini { opacity: 0; scale: 0.5; }
+  [data-state="loading"] .g-play, [data-state="on"] .g-play { opacity: 0; scale: 0.5; }
+  [data-state="loading"] .g-pause, [data-state="on"] .g-pause { opacity: 1; scale: 1; }
+  /* The small player shows the music while it plays, and pause when a pointer comes to it. */
+  .sound-float[data-state="on"] .g-pause, .sound-float[data-state="loading"] .g-pause { opacity: 0; scale: 0.5; }
+  .sound-float[data-state="on"] .sound-mini, .sound-float[data-state="loading"] .sound-mini { opacity: 1; scale: 1; }
+
+  .sound-mini { display: flex; align-items: center; gap: 2.5px; height: 1rem; }
+  .sound-mini i { width: 2px; height: 100%; border-radius: 1px; background: currentColor; transform: scaleY(var(--rest)); transition: transform 0.5s var(--ease-out-quint); }
+  .sound-mini i:nth-child(1) { --rest: 0.4; }
+  .sound-mini i:nth-child(2) { --rest: 0.75; }
+  .sound-mini i:nth-child(3) { --rest: 0.52; }
+  .sound-mini i:nth-child(4) { --rest: 0.64; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sound-float[data-state="on"] .sound-mini i { transition: transform 90ms linear; }
+    .sound-float[data-state="on"] .sound-mini i:nth-child(1) { transform: scaleY(clamp(0.16, var(--l0, 0.4), 1)); }
+    .sound-float[data-state="on"] .sound-mini i:nth-child(2) { transform: scaleY(clamp(0.16, var(--l1, 0.75), 1)); }
+    .sound-float[data-state="on"] .sound-mini i:nth-child(3) { transform: scaleY(clamp(0.16, var(--l2, 0.52), 1)); }
+    .sound-float[data-state="on"] .sound-mini i:nth-child(4) { transform: scaleY(clamp(0.16, var(--l3, 0.64), 1)); }
+  }
+
+  /* The equalizer: bar width and gap in CSS pixels, read by the script, which snaps them to whole device pixels. */
+  .sound-track { position: relative; height: 3rem; min-width: 0; --bar: 3; --gap: 2; touch-action: pan-y; }
+  [data-started] .sound-track { cursor: pointer; }
+  .sound-eq { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  /* The control itself: a native range over the bars, unseen, for keys and screen readers (the bars take the pointer).
+     Its focus ring is drawn round the bars. */
+  .sound-seek { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; appearance: none; }
+  .sound-track:has(.sound-seek:focus-visible) { outline: 2px solid var(--color-gold); outline-offset: 3px; border-radius: 0.5rem; }
+
+  /* Under the bars: the title in the headline's condensed capitals, gold while it plays, and the time. */
+  .sound-caption { grid-column: 2; display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; min-width: 0; }
+  .sound-title {
+    font-size: 1rem;
+    font-stretch: 62%;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(236 232 223 / 0.85);
+    white-space: nowrap;
+    transition: color 0.4s var(--ease-out-quint);
+  }
+  [data-started] .sound-title { animation: fade-up 0.6s var(--ease-out-quint) both; }
+  [data-state="on"] .sound-title, [data-state="loading"] .sound-title {
+    background: linear-gradient(174deg, #fbe6b0 0%, #eec777 30%, #d9a952 62%, #c9953f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sound-clock { display: grid; justify-items: end; }
+  .sound-clock > * { grid-area: 1 / 1; }
+  .sound-time { font-size: 0.75rem; line-height: 1; color: rgb(236 232 223 / 0.5); font-variant-numeric: tabular-nums; white-space: nowrap; transition: opacity 0.2s ease-out; }
+  /* Pointing along the bars, or dragging, the time shows where a press would land. */
+  .sound-at { font-size: 0.75rem; line-height: 1; font-weight: 650; color: var(--color-bone); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity 0.2s ease-out; }
+  [data-scrub] .sound-time { opacity: 0; }
+  [data-scrub] .sound-at { opacity: 1; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sound:not([data-started]):hover .sound-title { color: var(--color-bone); }
+    .sound-toggle:hover .sound-ring-track { stroke: rgb(236 232 223 / 0.7); }
+    [data-state="on"] .sound-toggle:hover .sound-ring-track { stroke: var(--color-gold); }
+    .sound-toggle:hover .sound-glyphs > * { scale: 1.06; }
+    .sound-float[data-state="on"] .sound-toggle:hover .sound-mini { opacity: 0; scale: 0.5; }
+    .sound-float[data-state="on"] .sound-toggle:hover .g-pause { opacity: 1; scale: 1; }
+  }
+
+  /* After the first press, a round twin waits at the foot of the screen while the page covers the opening stage:
+     bottom left on desktops (the cart sits bottom right), just above the tab bar on phones. Pointed at, it opens to
+     show the title and the time. The whole pill is the button. */
+  .sound-float {
+    position: fixed;
+    z-index: 38;
+    left: calc(var(--rail) + 1.25rem);
+    bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: rgb(18 18 20 / 0.96);
+    border: 1px solid rgb(236 232 223 / 0.1);
+    box-shadow: 0 14px 36px -14px rgb(0 0 0 / 0.9);
+    --p: 0;
+    --dx: 0px; /* where it docks: on phones, beside the tab bar once that shrinks */
+    --dy: 0px;
+    --off: 0.75rem; /* hidden, it waits a little lower */
+    --ease-float: var(--ease-out-quint);
+    opacity: 0;
+    translate: var(--dx) calc(var(--dy) + var(--off));
+    visibility: hidden;
+    transition: opacity 0.3s ease-out, translate 0.5s var(--ease-float), padding 0.5s var(--ease-float), visibility 0s linear 0.5s;
+  }
+  .sound-float[data-show="true"] { --off: 0px; opacity: 1; visibility: visible; transition: opacity 0.3s ease-out, translate 0.5s var(--ease-float), padding 0.5s var(--ease-float), visibility 0s; }
+  .sound-float .sound-toggle::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .sound-float .sound-toggle:focus-visible { outline: none; }
+  .sound-float .sound-toggle:focus-visible::after { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  .sound-float .sound-disc { width: 2.75rem; height: 2.75rem; }
+  .sound-float-meta {
+    display: grid; gap: 0.3rem; max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap;
+    transition: max-width 0.5s var(--ease-float), opacity 0.3s ease-out, padding 0.5s var(--ease-float);
+  }
+  .sound-float-meta .sound-title { animation: none; font-size: 0.875rem; }
+  @media (hover: hover) and (pointer: fine) {
+    .sound-float:hover .sound-float-meta, .sound-float:focus-within .sound-float-meta { max-width: 8rem; opacity: 1; padding: 0 1.1rem 0 0.75rem; }
+  }
+  /* Phones: the tab bar's glass, above its leading corner. When the tab bar shrinks to its circle the player steps
+     down beside it, as tall as the circle, and says what is playing, the way a music app's bar sits by the tabs. */
+  @media (max-width: 63.99rem) {
+    .sound-float {
+      left: var(--tab-inset);
+      bottom: var(--dock);
+      background: rgb(26 26 29 / 0.7);
+      -webkit-backdrop-filter: blur(20px) saturate(1.8);
+      backdrop-filter: blur(20px) saturate(1.8);
+      border-color: rgb(255 255 255 / 0.09);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 16px 36px -14px rgb(0 0 0 / 0.9);
+      --ease-float: var(--ease-ios);
+    }
+    body:has(.tab-bar[data-min="true"]) .sound-float { --dx: calc(var(--tab-h) + 0.5rem); --dy: calc(var(--tab-h) + 0.75rem); padding: 0.5rem; }
+    body:has(.tab-bar[data-min="true"]) .sound-float-meta { max-width: 8rem; opacity: 1; padding: 0 1.1rem 0 0.75rem; }
+  }
+}
+@keyframes sound-spin { to { rotate: 1turn; } }
+
+/* ---------- Section light ---------- */
+/* Two quiet lights, both drawn once and never animated, so they cost nothing to scroll past.
+   .wash: the solid charcoal bands. A wide warm light from above one side, as from the ring lamps, and a trace of the
+   teal mist from the photography low on the other. .crown: the text-only openings of the inner pages, an overhead
+   lamp over the headline. Each fades out in several eased steps rather than one straight line, so the falloff reads as
+   light, not as a gradient, and the page's grain hides any banding. Kept off photo sections and off the Nipho band,
+   whose portrait is graded to plain coal and would show its edges against a lighter ground. */
+.wash {
+  background-color: var(--color-coal);
+  background-image:
+    radial-gradient(ellipse 75% 95% at 82% -8%, rgb(201 164 92 / 0.095), rgb(201 164 92 / 0.06) 22%, rgb(201 164 92 / 0.03) 44%, rgb(201 164 92 / 0.01) 66%, rgb(201 164 92 / 0) 88%),
+    radial-gradient(ellipse 60% 85% at 0% 108%, rgb(169 196 198 / 0.05), rgb(169 196 198 / 0.025) 35%, rgb(169 196 198 / 0.008) 62%, rgb(169 196 198 / 0) 85%),
+    linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / 0.18));
+}
+.crown {
+  background-image:
+    radial-gradient(ellipse 60% 85% at 28% -18%, rgb(227 196 134 / 0.13), rgb(227 196 134 / 0.08) 24%, rgb(227 196 134 / 0.04) 46%, rgb(227 196 134 / 0.013) 68%, rgb(227 196 134 / 0) 90%);
+}
+@media (max-width: 40rem) {
+  .wash { background-image:
+    radial-gradient(ellipse 120% 70% at 70% -6%, rgb(201 164 92 / 0.09), rgb(201 164 92 / 0.055) 24%, rgb(201 164 92 / 0.025) 48%, rgb(201 164 92 / 0) 85%),
+    radial-gradient(ellipse 110% 50% at 0% 105%, rgb(169 196 198 / 0.045), rgb(169 196 198 / 0.02) 40%, rgb(169 196 198 / 0) 80%); }
+  .crown { background-image: radial-gradient(ellipse 110% 75% at 30% -15%, rgb(227 196 134 / 0.1), rgb(227 196 134 / 0.055) 28%, rgb(227 196 134 / 0.02) 55%, rgb(227 196 134 / 0) 88%); }
+}
+
+/* ---------- The bronze boxer's lens (StatueWarp.tsx) ---------- */
+/* The GPU's copy of him lies exactly over the photo and shows once it has drawn its first frame, identical to it. */
+.statue-warp { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+.statue-warp[data-ready] { opacity: 1; }
+
+/* ---------- Champions are made (home) ---------- */
+
+/* ---------- About: what we hold to ---------- */
+.belief-title { font-size: clamp(2.6rem, 5.6vw, 5.25rem); line-height: 0.9; }
+/* Each statement lights up as it reaches the middle of the screen, and stays lit. Scroll-driven, so it runs on the
+   compositor with no script; browsers without scroll timelines simply show them lit. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .belief { animation: belief-in linear both; animation-timeline: view(); animation-range: entry 5% cover 42%; }
+    @keyframes belief-in { from { opacity: 0.18; } to { opacity: 1; } }
+  }
+}
+
+/* ---------- Ledger: house rules, the fine print, packages (Ledger.tsx) ---------- */
+/* Ruled rows: the term set large and condensed, its detail beside it at reading size. On a desktop a gold copy of the
+   term wipes across it from the left while the pointer is on the row, as the programme index does: clip-path on a copy,
+   so the words never move. */
+.ledger { border-bottom: 1px solid var(--color-line); }
+.ledger-row { display: grid; gap: 0.6rem 2.5rem; padding: 1.6rem 0; border-top: 1px solid var(--color-line); }
+@media (min-width: 48rem) { .ledger-row { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); align-items: baseline; padding: 1.9rem 0; } }
+.ledger-term { position: relative; font-size: clamp(1.6rem, 2.5vw, 2.35rem); line-height: 0.95; color: var(--color-bone); }
+.ledger-fill { position: absolute; inset: 0; color: var(--color-gold-hi); clip-path: inset(0 100% 0 0); transition: clip-path 0.7s var(--ease-out-quint); }
+@media (hover: hover) and (pointer: fine) {
+  :is(.ledger-row, .ledger-row-t, .faq, .plan-row, .wipe):hover .ledger-fill { clip-path: inset(0 0 0 0); }
+  .faq:hover .faq-icon { border-color: var(--color-gold); }
+}
+.ledger-table thead th { padding: 0 0 1rem; font-weight: 400; font-size: 0.9rem; color: var(--color-mute); border-bottom: 1px solid var(--color-line); }
+.ledger-table thead th + th { padding-left: 1.5rem; }
+.ledger-row-t { border-bottom: 1px solid var(--color-line); }
+.ledger-row-t > * { padding: 1.6rem 0; vertical-align: baseline; }
+.ledger-row-t > * + * { padding-left: 1.5rem; }
+.ledger-row-t th { font-weight: inherit; }
+.ledger-name { position: relative; display: inline-block; }
+.ledger-price { font-size: clamp(1.5rem, 2.2vw, 2.1rem); line-height: 1; letter-spacing: 0.01em; }
+
+/* ---------- Apply (apply/page.tsx, ApplicationForm.tsx, ApplySteps.tsx) ---------- */
+/* The four joining steps as a ruled column, each with a short gold rule, as the class pages' lists. */
+.apply-stack { border-top: 1px solid var(--color-line); }
+.apply-stack li { position: relative; display: grid; gap: 0.3rem; padding: 1rem 0 1rem 1.6rem; border-bottom: 1px solid var(--color-line); }
+.apply-stack li::before { content: ""; position: absolute; left: 0; top: 1.88rem; width: 0.8rem; height: 1px; background: var(--color-gold); }
+/* The form sits on a panel of its own, lifted off the page. */
+@media (min-width: 64rem) {
+  .apply-panel { padding: 2.75rem 3rem 3rem; border: 1px solid var(--color-line); border-radius: 1rem; background: linear-gradient(180deg, rgb(236 232 223 / 0.035), rgb(236 232 223 / 0.01) 40%); }
+}
+.form-track { display: none; }
+@media (min-width: 40rem) {
+  .form-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; margin-bottom: 1.25rem; }
+  .form-track li { padding-top: 0.75rem; border-top: 2px solid var(--color-line); font-size: 0.875rem; color: var(--color-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: border-color 0.6s var(--ease-out-quint), color 0.4s; }
+  .form-track li[data-state="done"] { border-color: var(--color-gold); color: rgb(236 232 223 / 0.7); }
+  .form-track li[data-state="now"] { border-color: var(--color-gold-hi); color: var(--color-bone); font-weight: 600; }
+}
+.form-group { margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--color-line); font-weight: 600; color: var(--color-gold-hi); }
+.form-group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* ---------- Form kit (form/kit.tsx): contact and apply ---------- */
+.field-opt { margin-left: 0.5rem; font-weight: 400; color: var(--color-mute); }
+.field-box { position: relative; }
+/* A fixed field earns a quiet gold tick inside its box. */
+.field-tick {
+  position: absolute; right: 1rem; top: 1.125rem; width: 1rem; height: 1rem; color: var(--color-gold-hi); pointer-events: none;
+  opacity: 0; transform: scale(0.6); transition: opacity 0.2s, transform 0.3s var(--ease-out-quint);
+}
+.field[data-state="valid"] .field-tick { opacity: 1; transform: none; }
+.field[data-state="valid"] .input { padding-right: 2.6rem; }
+.field-box:has(input[type="date"]) .field-tick { right: 2.9rem; }
+.field-msg { display: flex; gap: 0.45rem; align-items: flex-start; font-size: 0.9rem; line-height: 1.45; color: var(--color-mute); }
+.field-msg svg { margin-top: 0.17rem; }
+.field-msg[data-error] { color: #f3a3a8; animation: msg-in 0.22s var(--ease-out-quint); }
+@keyframes msg-in { from { opacity: 0; transform: translateY(-3px); } }
+
+.group { display: grid; gap: 0.75rem; min-width: 0; }
+.group-legend { margin-bottom: 0.9rem; font-weight: 600; color: var(--color-bone); }
+.group[data-state="invalid"] .choice, .parq-row[data-state="invalid"] .choice, .group[data-state="invalid"] .pill-choice span { border-color: rgb(224 82 90 / 0.6); }
+[data-state="invalid"] > .check input { outline: 2px solid #e0525a; outline-offset: 2px; border-radius: 3px; }
+
+.parq-row { display: grid; gap: 0.75rem; padding: 1rem 0; border-bottom: 1px solid var(--color-line); }
+@media (min-width: 40rem) { .parq-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1.5rem; } }
+
+/* Single-tap choices that read as tags (the contact topic). The radio stays in the page for keyboards and readers. */
+.pill-choice { position: relative; display: inline-flex; cursor: var(--cursor-pointer); }
+.pill-choice input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: inherit; }
+.pill-choice span {
+  padding: 0.6rem 1.05rem; border: 1px solid var(--color-line); border-radius: 999px; font-size: 0.92rem; color: rgb(236 232 223 / 0.8);
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s, transform 0.15s ease-out;
+}
+.pill-choice:active span { transform: scale(0.97); }
+.pill-choice input:checked + span { border-color: var(--color-gold); background: rgb(201 164 92 / 0.1); color: var(--color-bone); }
+.pill-choice input:focus-visible + span { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .pill-choice:hover span { border-color: rgb(236 232 223 / 0.3); color: var(--color-bone); } }
+
+.form-alert { display: grid; gap: 0.6rem; padding: 1rem 1.2rem; border: 1px solid rgb(224 82 90 / 0.45); border-radius: 0.75rem; background: rgb(224 82 90 / 0.07); color: #f6cfd1; animation: msg-in 0.25s var(--ease-out-quint); }
+.form-note { padding: 1rem 1.2rem; border: 1px solid rgb(201 164 92 / 0.3); border-radius: 0.75rem; background: rgb(201 164 92 / 0.05); color: rgb(236 232 223 / 0.85); }
+.form-done { display: grid; gap: 1rem; justify-items: start; padding: 1rem 0 0.5rem; animation: msg-in 0.4s var(--ease-out-quint); }
+.form-done .icon-ring { border-color: var(--color-gold); color: var(--color-gold-hi); }
+
+/* Check answers: each part ruled off, label beside answer from tablet up. */
+.check-part { border-top: 1px solid var(--color-line); padding-top: 1.1rem; }
+.check-list > div { display: grid; gap: 0.15rem; padding: 0.7rem 0; border-bottom: 1px solid rgb(236 232 223 / 0.06); }
+.check-list > div:last-child { border-bottom: 0; }
+.check-list dt { font-size: 0.95rem; color: var(--color-mute); }
+.check-list dd { overflow-wrap: anywhere; }
+@media (min-width: 40rem) { .check-list > div { grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; } }
+
+/* The submit button never disables; while sending it spins and the form ignores further presses. */
+.btn[data-sending] { cursor: progress; }
+.spinner { width: 1em; height: 1em; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 999px; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } .field-msg[data-error], .form-alert, .form-done { animation: none; } }
+
+/* A ledger row that is a link (sign-in): its arrow nudges on hover. */
+.path-row { transition: background-color 0.3s; }
+.path-arrow { transition: transform 0.4s var(--ease-out-quint); }
+@media (min-width: 48rem) { .path-row { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); } }
+@media (hover: hover) and (pointer: fine) { .path-row:hover .path-arrow { transform: translateX(4px); } }
+
+/* ---------- Text hovers ----------
+   Two kinds, used everywhere: names set in display type wipe to gold from the left (.ledger-fill, inside .wipe or a
+   ledger row); small text links draw a hairline in from the left (.hover-line). Body-copy links keep .link. */
+.wipe { position: relative; display: inline-block; }
+.hover-line {
+  color: rgb(236 232 223 / 0.75);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat; padding-bottom: 2px;
+  transition: background-size 0.45s var(--ease-out-quint), color 0.3s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hover-line:hover { color: var(--color-bone); background-size: 100% 1px; }
+}
+
+/* A photo melted into the page in an oval around its subject, so no edge of the frame shows (Classes "When"). */
+.melt-frame {
+  -webkit-mask-image: radial-gradient(ellipse 54% 64% at 56% 44%, #000 46%, rgb(0 0 0 / 0.72) 64%, rgb(0 0 0 / 0.28) 82%, transparent 97%);
+  mask-image: radial-gradient(ellipse 54% 64% at 56% 44%, #000 46%, rgb(0 0 0 / 0.72) 64%, rgb(0 0 0 / 0.28) 82%, transparent 97%);
+}
+
+/* Melt every edge of a photo into the page (Champions on home): two crossed ramps, kept where both are opaque. */
+.melt-edges {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 72%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 22%, #000 72%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
+  mask-composite: intersect;
+}
+
+/* "Your corner" mood image: low, warm-grey, melting into the page to the right and at top and bottom. */
+.corner-mood {
+  position: absolute; z-index: -1; inset: 0 0 auto 0; height: 34rem; opacity: 0.32; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 55%, transparent);
+}
+@media (min-width: 64rem) {
+  .corner-mood {
+    inset: 0 auto 0 0; width: 62%; height: auto; opacity: 0.38;
+    -webkit-mask-image: linear-gradient(to right, #000 30%, transparent 96%), linear-gradient(to bottom, transparent, #000 22%, #000 72%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, #000 30%, transparent 96%), linear-gradient(to bottom, transparent, #000 22%, #000 72%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+/* ---------- Plans (Plans.tsx) ---------- */
+/* Fixed columns, so every price and every button lines up down the list whatever its width. */
+.plan-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.75rem 1.5rem; padding: 1.9rem 0; border-bottom: 1px solid var(--color-line); }
+@media (min-width: 64rem) {
+  .plan-row { grid-template-columns: minmax(0, 17rem) minmax(0, 15rem) minmax(0, 1fr) 14rem; gap: 2.5rem; padding: 2.4rem 0; }
+}
+.plan-price { font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: 0.95; }
+
+/* ---------- Icon rings (footer contact, socials) ---------- */
+/* The same ring as the FAQ and cart buttons: hairline, gold mark, filling gold under the pointer. */
+.icon-ring {
+  display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 999px;
+  border: 1px solid var(--color-line); color: var(--color-gold-hi);
+  transition: background-color 0.35s var(--ease-out-quint), border-color 0.35s var(--ease-out-quint), color 0.35s var(--ease-out-quint), transform 0.15s ease-out;
+}
+.icon-ring-lg { width: 2.75rem; height: 2.75rem; }
+.icon-ring:active { transform: scale(0.94); }
+.contact-chip { display: inline-flex; align-items: center; gap: 0.9rem; color: var(--color-bone); line-height: 1.3; }
+.contact-chip .small { transition: color 0.3s; }
+@media (hover: hover) and (pointer: fine) {
+  a.icon-ring:hover, .contact-chip:hover .icon-ring { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
+  .contact-chip:hover .small { color: var(--color-gold-hi); }
+}
+
+/* ---------- Cart (CartDrawer.tsx) ---------- */
+.cart-tile { position: relative; }
+.cart-tile .studio img { transition: transform 0.9s var(--ease-out-quint); }
+.cart-tile-add {
+  position: absolute; right: 0; bottom: 0.1rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem;
+  border-radius: 999px; border: 1px solid var(--color-line); color: var(--color-gold-hi);
+  transition: background-color 0.3s var(--ease-out-quint), color 0.3s var(--ease-out-quint), border-color 0.3s var(--ease-out-quint), transform 0.15s ease-out;
+}
+.cart-tile-add:active { transform: scale(0.94); }
+.cart-browse {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0;
+  border-bottom: 1px solid var(--color-line); font-weight: 600; color: var(--color-bone);
+}
+.cart-browse svg { color: var(--color-mute); transition: transform 0.4s var(--ease-out-quint), color 0.3s; }
+@media (hover: hover) and (pointer: fine) {
+  .cart-tile:hover .studio img { transform: scale(1.04); }
+  .cart-tile-add:hover { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
+  .cart-browse:hover svg { transform: translateX(3px); color: var(--color-gold-hi); }
+}
+
+/* ---------- FAQ (Faq.tsx) ---------- */
+.faq { border-bottom: 1px solid var(--color-line); interpolate-size: allow-keywords; }
+.faq-q {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; padding: 1.5rem 0;
+  cursor: pointer; list-style: none; font-size: clamp(1.15rem, 1.55vw, 1.45rem); font-weight: 600; letter-spacing: -0.012em; line-height: 1.3;
+}
+.faq-q::-webkit-details-marker { display: none; }
+.faq-text { position: relative; display: block; }
+.faq[open] .ledger-fill { clip-path: inset(0 0 0 0); }
+.faq-icon {
+  display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 999px; border: 1px solid var(--color-line);
+  color: var(--color-gold); transition: background-color 0.4s var(--ease-out-quint), border-color 0.4s var(--ease-out-quint), color 0.4s var(--ease-out-quint);
+}
+.faq-icon svg { transition: rotate 0.5s var(--ease-out-quint); }
+.faq[open] .faq-icon { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
+.faq[open] .faq-icon svg { rotate: 45deg; }
+.faq-a { max-width: 40rem; padding: 0 3.9rem 1.8rem 0; color: rgb(236 232 223 / 0.75); }
+/* Slide open where the browser can size to auto; elsewhere it opens at once, as details always has. */
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .faq::details-content { block-size: 0; overflow: clip; transition: block-size 0.55s var(--ease-out-quint), content-visibility 0.55s allow-discrete; }
+    .faq[open]::details-content { block-size: auto; }
+    .faq-a { opacity: 0; translate: 0 -0.4rem; transition: opacity 0.45s var(--ease-out-quint), translate 0.55s var(--ease-out-quint); }
+    .faq[open] .faq-a { opacity: 1; translate: 0 0; }
+  }
+}
+
+/* ---------- Photo edges ---------- */
+/* Where a photo melts into the page's black. An eased curve, not a straight ramp: a straight one from ink to clear
+   leaves a visible edge where it stops; this one (smootherstep, flat at both ends) leaves none. .melt-down runs ink at the top to clear; .melt-up the reverse. */
+.melt-down, .melt-up { pointer-events: none; position: absolute; left: 0; right: 0; }
+.melt-down { top: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 100%, transparent) 0%, color-mix(in srgb, var(--color-ink) 99.9%, transparent) 4.2%, color-mix(in srgb, var(--color-ink) 99.5%, transparent) 8.3%, color-mix(in srgb, var(--color-ink) 98.4%, transparent) 12.5%, color-mix(in srgb, var(--color-ink) 96.5%, transparent) 16.7%, color-mix(in srgb, var(--color-ink) 93.5%, transparent) 20.8%, color-mix(in srgb, var(--color-ink) 89.6%, transparent) 25%, color-mix(in srgb, var(--color-ink) 84.8%, transparent) 29.2%, color-mix(in srgb, var(--color-ink) 79%, transparent) 33.3%, color-mix(in srgb, var(--color-ink) 72.5%, transparent) 37.5%, color-mix(in srgb, var(--color-ink) 65.3%, transparent) 41.7%, color-mix(in srgb, var(--color-ink) 57.8%, transparent) 45.8%, color-mix(in srgb, var(--color-ink) 50%, transparent) 50%, color-mix(in srgb, var(--color-ink) 42.2%, transparent) 54.2%, color-mix(in srgb, var(--color-ink) 34.7%, transparent) 58.3%, color-mix(in srgb, var(--color-ink) 27.5%, transparent) 62.5%, color-mix(in srgb, var(--color-ink) 21%, transparent) 66.7%, color-mix(in srgb, var(--color-ink) 15.2%, transparent) 70.8%, color-mix(in srgb, var(--color-ink) 10.4%, transparent) 75%, color-mix(in srgb, var(--color-ink) 6.5%, transparent) 79.2%, color-mix(in srgb, var(--color-ink) 3.5%, transparent) 83.3%, color-mix(in srgb, var(--color-ink) 1.6%, transparent) 87.5%, color-mix(in srgb, var(--color-ink) 0.5%, transparent) 91.7%, color-mix(in srgb, var(--color-ink) 0.1%, transparent) 95.8%, color-mix(in srgb, var(--color-ink) 0%, transparent) 100%); }
+.melt-up { bottom: 0; background: linear-gradient(to top, color-mix(in srgb, var(--color-ink) 100%, transparent) 0%, color-mix(in srgb, var(--color-ink) 99.9%, transparent) 4.2%, color-mix(in srgb, var(--color-ink) 99.5%, transparent) 8.3%, color-mix(in srgb, var(--color-ink) 98.4%, transparent) 12.5%, color-mix(in srgb, var(--color-ink) 96.5%, transparent) 16.7%, color-mix(in srgb, var(--color-ink) 93.5%, transparent) 20.8%, color-mix(in srgb, var(--color-ink) 89.6%, transparent) 25%, color-mix(in srgb, var(--color-ink) 84.8%, transparent) 29.2%, color-mix(in srgb, var(--color-ink) 79%, transparent) 33.3%, color-mix(in srgb, var(--color-ink) 72.5%, transparent) 37.5%, color-mix(in srgb, var(--color-ink) 65.3%, transparent) 41.7%, color-mix(in srgb, var(--color-ink) 57.8%, transparent) 45.8%, color-mix(in srgb, var(--color-ink) 50%, transparent) 50%, color-mix(in srgb, var(--color-ink) 42.2%, transparent) 54.2%, color-mix(in srgb, var(--color-ink) 34.7%, transparent) 58.3%, color-mix(in srgb, var(--color-ink) 27.5%, transparent) 62.5%, color-mix(in srgb, var(--color-ink) 21%, transparent) 66.7%, color-mix(in srgb, var(--color-ink) 15.2%, transparent) 70.8%, color-mix(in srgb, var(--color-ink) 10.4%, transparent) 75%, color-mix(in srgb, var(--color-ink) 6.5%, transparent) 79.2%, color-mix(in srgb, var(--color-ink) 3.5%, transparent) 83.3%, color-mix(in srgb, var(--color-ink) 1.6%, transparent) 87.5%, color-mix(in srgb, var(--color-ink) 0.5%, transparent) 91.7%, color-mix(in srgb, var(--color-ink) 0.1%, transparent) 95.8%, color-mix(in srgb, var(--color-ink) 0%, transparent) 100%); }
+
+/* ---------- Class pages: what it is, who it's for ---------- */
+.intro-statement { max-width: 30ch; font-size: clamp(1.6rem, 2.9vw, 2.75rem); line-height: 1.2; letter-spacing: -0.012em; color: var(--color-bone); text-wrap: pretty; }
+.for-list { border-top: 1px solid var(--color-line); }
+.for-list li {
+  display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); align-items: baseline; padding: 1.05rem 0;
+  border-bottom: 1px solid var(--color-line); color: rgb(236 232 223 / 0.88); line-height: 1.45;
+}
+/* A short gold rule marks each line, at the height of its first line of text. */
+.for-list li::before { content: ""; width: 0.8rem; height: 1px; background: var(--color-gold); translate: 0 -0.3em; }
+
+/* ---------- Fighter spotlight (home): his record as three facts in display type ---------- */
+.fighter-stats { display: grid; gap: 1.25rem; padding-top: 1.5rem; border-top: 1px solid var(--color-line); }
+.fighter-stats dt { font-size: 0.9rem; color: var(--color-mute); }
+.fighter-stats dd { margin-top: 0.4rem; font-stretch: 62%; font-weight: 860; text-transform: uppercase; font-size: clamp(1.4rem, 1.9vw, 1.8rem); line-height: 1; letter-spacing: 0.005em; color: var(--color-bone); }
+@media (min-width: 40rem) { .fighter-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; } }
+
+/* ---------- App preview (AppSoon.tsx): the phone with the app's other moments floating around it ----------
+   Still, like a product sheet. The phone is in flow; every other piece is placed from the stage's centre line, so the
+   composition holds at any width. The screens follow current iOS: filled status glyphs, a photo-led class card, time
+   chips, capsule buttons, a floating capsule tab bar, and the Lock Screen, widget, notification and sheet shapes members
+   already know. One accent, gold, marks what is chosen or live; everything else is bone at set opacities. */
+.app-sheet::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 44% 40% at 50% 62%, rgb(201 164 92 / 0.08), transparent 72%); }
+.app-stage { --half: 9.5rem; position: relative; max-width: 80rem; margin: 3rem auto 0; padding: 4.5rem 0 3rem; }
+
+/* Hardware */
+.app-phone {
+  position: relative; z-index: 1; width: 19rem; aspect-ratio: 9 / 19.5; margin: 0 auto; padding: 0.45rem; border-radius: 3rem;
+  background: linear-gradient(145deg, #5c5952 0%, #262420 16%, #3d3b36 48%, #1b1a18 80%, #4b4943 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 0 0 2.5px #090909, 0 0 0 1px #000, 0 70px 100px -45px #000, 0 30px 50px -30px rgb(0 0 0 / 0.9);
+}
+.app-phone::before, .app-phone::after { content: ""; position: absolute; width: 3px; border-radius: 2px; background: linear-gradient(90deg, #4a4843, #23221f); }
+.app-phone::before { left: -2px; top: 21%; height: 2.8rem; box-shadow: 0 4rem 0 #2f2e2a; }
+.app-phone::after { right: -2px; top: 27%; height: 4.4rem; }
+.app-screen { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 2.58rem; background: #0a0a09; }
+.app-island { position: absolute; left: 50%; top: 0.55rem; z-index: 2; width: 5.6rem; height: 1.6rem; margin-left: -2.8rem; border-radius: 999px; background: #000; }
+.app-glare { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(118deg, rgb(255 255 255 / 0.055), transparent 30%); }
+.app-status { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.45rem 0 1.95rem; font-size: 0.72rem; font-weight: 650; color: var(--color-bone); }
+.app-body { display: flex; flex: 1; flex-direction: column; min-height: 0; padding-top: 1.3rem; }
+/* Round bar buttons: a raised glass disc, one glyph, the same size everywhere. */
+.app-round {
+  position: relative; display: grid; flex: none; place-items: center; width: 1.95rem; height: 1.95rem; border-radius: 999px; color: var(--color-bone);
+  background: linear-gradient(180deg, rgb(236 232 223 / 0.13), rgb(236 232 223 / 0.06)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+.app-round svg { width: 1rem; height: 1rem; }
+.app-round-lg { width: 2.15rem; height: 2.15rem; color: rgb(236 232 223 / 0.8); }
+.app-round-lg svg { width: 0.85rem; height: 0.85rem; }
+.app-round-dot::after { content: ""; position: absolute; right: 0.36rem; top: 0.36rem; width: 0.42rem; height: 0.42rem; border-radius: 999px; background: var(--color-gold-hi); box-shadow: 0 0 0 2px #121110; }
+
+/* Week strip */
+.app-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.22rem; padding: 0.85rem 0.7rem 0; }
+.app-day { display: grid; justify-items: center; gap: 0.1rem; padding: 0.42rem 0 0.3rem; border-radius: 0.8rem; background: rgb(236 232 223 / 0.045); }
+.app-day-d { font-size: 0.5rem; font-weight: 600; color: rgb(236 232 223 / 0.5); }
+.app-day-n { font-size: 0.84rem; font-weight: 700; line-height: 1.15; color: var(--color-bone); }
+.app-day-mark { display: grid; place-items: center; height: 0.45rem; color: var(--color-gold-hi); }
+.app-day-mark svg { width: 0.55rem; height: 0.55rem; }
+.app-day-mark[data-mark="booked"]::before { content: ""; width: 0.28rem; height: 0.28rem; border-radius: 999px; background: var(--color-gold-hi); }
+.app-day[data-on] { background: linear-gradient(180deg, #efd59f, #c9a45c); box-shadow: 0 6px 14px -6px rgb(201 164 92 / 0.55); }
+.app-day[data-on] .app-day-d { color: rgb(10 10 11 / 0.6); }
+.app-day[data-on] .app-day-n { color: var(--color-ink); }
+
+/* Class card */
+.app-hero { position: relative; isolation: isolate; height: 9.7rem; margin: 0.8rem 0.7rem 0; overflow: hidden; border-radius: 1.1rem; background: #3b0909; }
+.app-hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.2), transparent 32%, transparent 45%, rgb(0 0 0 / 0.78)); }
+.app-hero-title { font-stretch: 62%; font-weight: 860; text-transform: uppercase; font-size: 1.75rem; line-height: 0.84; letter-spacing: 0.005em; color: var(--color-bone); }
+.app-chip { display: inline-flex; align-items: center; height: 1.35rem; padding: 0 0.6rem; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 999px; background: rgb(12 11 10 / 0.55); font-size: 0.6rem; font-weight: 650; color: var(--color-bone); }
+
+/* Time chips */
+.app-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; padding: 0 0.7rem; }
+.app-time { display: flex; align-items: center; justify-content: center; gap: 0.25rem; height: 2.35rem; border-radius: 0.75rem; background: rgb(236 232 223 / 0.055); font-stretch: 62%; font-weight: 820; font-size: 1.08rem; color: var(--color-bone); }
+.app-time svg { width: 0.72rem; height: 0.72rem; }
+.app-time[data-on] { background: rgb(227 196 134 / 0.14); box-shadow: inset 0 0 0 1.5px var(--color-gold-hi); color: var(--color-gold-hi); }
+.app-row { display: flex; align-items: center; gap: 0.6rem; margin: 0.65rem 0.7rem 0; padding: 0.45rem 0.7rem 0.45rem 0.45rem; border-radius: 1.1rem; background: rgb(236 232 223 / 0.045); }
+
+/* Buttons and the tab bar */
+.app-cta { display: flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.85rem; border-radius: 999px; background: var(--color-bone); color: var(--color-ink); font-size: 0.88rem; font-weight: 700; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
+.app-cta-sm { min-height: 2.55rem; font-size: 0.78rem; }
+.app-cta-quiet { background: rgb(236 232 223 / 0.08); color: var(--color-bone); box-shadow: none; }
+.app-tabs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0.55rem 0.75rem 0; padding: 0.28rem; border-radius: 999px;
+  background: linear-gradient(180deg, #2e2c29, #1d1c1a); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 10px 22px -8px #000;
+}
+.app-tabs svg { width: 1.2rem; height: 1.2rem; }
+.app-tabs span { display: grid; justify-items: center; gap: 0.1rem; padding: 0.34rem 0 0.3rem; border-radius: 999px; font-size: 0.54rem; font-weight: 600; color: rgb(236 232 223 / 0.62); }
+.app-tabs span[data-on] { background: rgb(236 232 223 / 0.1); color: var(--color-gold-hi); }
+.app-home { display: block; width: 6.4rem; height: 0.26rem; margin: 0.55rem auto 0.42rem; border-radius: 999px; background: rgb(236 232 223 / 0.85); }
+
+/* The floating pieces: opaque charcoal, a hairline catching light on the top edge, one deep shadow. */
+.app-piece { position: absolute; z-index: 2; }
+.app-live, .app-widget, .app-note, .app-confirm {
+  border: 1px solid rgb(236 232 223 / 0.08); background: linear-gradient(180deg, #1f1e1b, #141312);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 12px 26px -12px rgb(0 0 0 / 0.75), 0 44px 80px -36px #000;
+}
+.app-icon { display: grid; flex: none; place-items: center; border-radius: 26%; background: linear-gradient(160deg, #f3dba6 0%, #d8b46a 45%, #a98243 100%); color: #14120f; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 4px 10px -4px rgb(0 0 0 / 0.7); }
+/* Icon tiles: gold glyph, gold-tinted ground, corners concentric with the rows they sit in. */
+.app-tile { display: grid; flex: none; place-items: center; background: rgb(227 196 134 / 0.13); color: var(--color-gold-hi); box-shadow: inset 0 0 0 1px rgb(227 196 134 / 0.12); }
+.app-tile-md { width: 2.15rem; height: 2.15rem; border-radius: 0.65rem; }
+.app-tile-md svg { width: 1.2rem; height: 1.2rem; }
+.app-tile-sm { width: 1.8rem; height: 1.8rem; border-radius: 0.55rem; }
+.app-tile-sm svg { width: 1rem; height: 1rem; }
+.app-icon-md { width: 2.55rem; height: 2.55rem; }
+.app-icon-sm { width: 1.55rem; height: 1.55rem; border-radius: 30%; }
+.app-num { font-stretch: 62%; font-weight: 860; font-size: 2.2rem; line-height: 0.85; color: var(--color-bone); }
+.app-num-xl { font-size: 3.1rem; }
+
+.app-live { width: 21rem; padding: 0.95rem 1.15rem 1.15rem; border-radius: 1.7rem; }
+.app-track { position: relative; height: 0.36rem; margin: 1rem 0 0; border-radius: 999px; background: rgb(236 232 223 / 0.12); }
+.app-track-fill { position: absolute; inset: 0 38% 0 0; border-radius: inherit; background: linear-gradient(90deg, rgb(227 196 134 / 0.35), var(--color-gold-hi)); }
+.app-track-fill::after { content: ""; position: absolute; right: -0.3rem; top: 50%; width: 0.75rem; height: 0.75rem; margin-top: -0.375rem; border-radius: 999px; background: var(--color-bone); box-shadow: 0 0 0 3px #1a1917; }
+
+.app-widget { width: 12rem; padding: 0.95rem 0.95rem 1rem; border-radius: 1.75rem; }
+
+.app-note { display: flex; align-items: flex-start; gap: 0.75rem; width: 22rem; padding: 0.75rem 0.8rem; border-radius: 1.5rem; background: linear-gradient(180deg, #34322e, #282623); border-color: rgb(255 255 255 / 0.09); }
+
+.app-confirm { width: 18rem; padding: 0.55rem 1.2rem 1.1rem; border-radius: 2rem; }
+.app-grabber { display: block; width: 2.25rem; height: 0.3rem; margin: 0 auto 0.85rem; border-radius: 999px; background: rgb(236 232 223 / 0.25); }
+.app-tick { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 999px; background: linear-gradient(180deg, #efd59f, #c9a45c); color: var(--color-ink); box-shadow: 0 8px 18px -8px rgb(201 164 92 / 0.6); }
+.app-tick svg { width: 1.15rem; height: 1.15rem; }
+.app-facts { margin-top: 1rem; padding: 0.15rem 0.75rem; border-radius: 1.1rem; background: rgb(236 232 223 / 0.05); }
+.app-facts li { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0; font-size: 0.82rem; font-weight: 600; color: var(--color-bone); }
+.app-facts li + li { border-top: 1px solid rgb(236 232 223 / 0.08); }
+
+
+.app-pin { position: absolute; z-index: 3; display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.9rem 0.45rem 0.5rem; border-radius: 0.7rem; background: var(--color-bone); box-shadow: 0 18px 36px -16px #000; white-space: nowrap; }
+.app-pin-dot { width: 1.7rem; height: 1.7rem; flex: none; border-radius: 999px; background: radial-gradient(circle, var(--color-gold) 0 28%, rgb(201 164 92 / 0.26) 30% 100%); }
+.app-marker { position: absolute; z-index: 0; width: 1.5rem; height: 1.5rem; color: var(--color-gold); }
+
+/* Phones: the phone, a notification dropping over its top edge, and one tag. */
+.app-at-note { left: 50%; top: 0.6rem; translate: -50% 0; zoom: 0.8; }
+.app-at-p1 { right: calc(50% - var(--half) - 0.75rem); bottom: 1.6rem; }
+.app-at-m1 { left: calc(50% - var(--half) - 2.75rem); top: 36%; }
+.app-at-live, .app-at-week, .app-at-sheet, .app-at-p2, .app-at-p3, .app-at-m2 { display: none; }
+@media (max-width: 26rem) { .app-phone { zoom: 0.86; } .app-stage { --half: 8.2rem; } .app-at-p1 { right: 0; } .app-at-note { zoom: 0.74; } }
+
+/* Desktop: the full sheet, every piece placed from the centre line. */
+@media (min-width: 64rem) {
+  .app-stage { zoom: 0.8; padding: 2rem 0 5rem; }
+  .app-at-live, .app-at-week, .app-at-sheet { display: block; }
+  .app-at-p2, .app-at-p3, .app-at-m2 { display: flex; }
+  .app-at-note { translate: none; zoom: 1; left: calc(50% - var(--half) - 24.5rem); top: 68%; }
+  .app-at-live { left: calc(50% - var(--half) - 20rem); top: 17%; }
+  .app-at-p1 { right: auto; bottom: auto; left: calc(50% - var(--half) - 16.5rem); top: 5%; }
+  .app-at-p2 { left: calc(50% - var(--half) - 13rem); top: 51%; }
+  .app-at-m1 { left: calc(50% - var(--half) - 24rem); top: 10%; }
+  .app-at-week { left: calc(50% + var(--half) + 0.25rem); top: 7%; }
+  .app-at-p3 { left: calc(50% + var(--half) + 13.5rem); top: 37%; }
+  .app-at-m2 { left: calc(50% + var(--half) + 4rem); top: 47%; }
+  .app-at-sheet { left: calc(50% + var(--half) + 3rem); top: 51%; }
+}
+@media (min-width: 80rem) { .app-stage { zoom: 0.9; } }
+@media (min-width: 96rem) { .app-stage { zoom: 1; } }

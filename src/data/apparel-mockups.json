@@ -1,0 +1,71 @@
+{
+ "corner-culture": {
+  "v": "ed2b45d0",
+  "designs": [
+   "CC-01",
+   "CC-02",
+   "CC-03",
+   "CC-04",
+   "CC-05",
+   "CC-06",
+   "CC-07",
+   "CC-08",
+   "CC-09",
+   "CC-10",
+   "CC-11",
+   "CC-12",
+   "CC-13",
+   "CC-14",
+   "CC-15"
+  ],
+  "looks": {
+   "men": [
+    "hoodie-classic-black",
+    "hoodie-classic-bone",
+    "hoodie-oversized-black",
+    "hoodie-oversized-bone",
+    "hoodie-training-black",
+    "hoodie-training-bone",
+    "shorts-boxing-black",
+    "shorts-boxing-bone",
+    "shorts-casual-black",
+    "shorts-casual-bone",
+    "shorts-training-black",
+    "shorts-training-bone",
+    "tee-classic-black",
+    "tee-classic-bone",
+    "tee-oversized-black",
+    "tee-oversized-bone",
+    "tee-performance-black",
+    "tee-performance-bone",
+    "trousers-joggers-black",
+    "trousers-joggers-bone",
+    "trousers-straight-black",
+    "trousers-straight-bone",
+    "trousers-track-black",
+    "trousers-track-bone"
+   ],
+   "women": [
+    "hoodie-classic-black",
+    "hoodie-classic-bone",
+    "hoodie-oversized-black",
+    "hoodie-oversized-bone",
+    "hoodie-training-black",
+    "hoodie-training-bone",
+    "shorts-boxing-black",
+    "shorts-boxing-bone",
+    "shorts-casual-black",
+    "shorts-training-black",
+    "tee-classic-black",
+    "tee-classic-bone",
+    "tee-oversized-black",
+    "tee-oversized-bone",
+    "tee-performance-black",
+    "tee-performance-bone",
+    "trousers-joggers-black",
+    "trousers-straight-black",
+    "trousers-track-black"
+   ]
+  }
+ }
+}

@@ -1,0 +1,8 @@
+# Copy to .dev.vars for `npm run preview`. Never commit .dev.vars.
+RESEND_API_KEY=re_xxxxxxxx
+RESEND_FROM_EMAIL="All Saints Boxing <website@your-verified-domain.co.za>"
+CONTACT_TO_EMAIL=you@example.com
+EFT_DETAILS="Bank: ...
+Account name: All Saints Boxing Academy
+Account number: ...
+Branch code: ..."
