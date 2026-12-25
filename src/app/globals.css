@@ -979,13 +979,15 @@ dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
 
   /* Phones: once the page moves under the bar it blurs and darkens into it, fading out at the bar's foot: the scroll
      edge of an iOS app, not a solid band. */
+  /* Solid enough to hide the words passing under the logo for the bar's whole height; the soft fade starts only
+     below the bar (the last 1.75rem), so nothing reads through the bar itself. */
   .bar-edge {
-    position: absolute; inset: 0 0 -1.5rem 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(to bottom, rgb(10 10 11 / 0.95), rgb(10 10 11 / 0.86) 55%, rgb(10 10 11 / 0));
+    position: absolute; inset: 0 0 -1.75rem 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, rgb(10 10 11 / 0.96), rgb(10 10 11 / 0.93) calc(100% - 1.75rem), rgb(10 10 11 / 0));
     -webkit-backdrop-filter: blur(16px) saturate(1.4);
     backdrop-filter: blur(16px) saturate(1.4);
-    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent);
-    mask-image: linear-gradient(to bottom, #000 58%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
     opacity: 0;
     transition: opacity 0.3s ease-out;
   }
@@ -1041,7 +1043,7 @@ dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
   .bar-title {
     position: absolute; left: 50%; top: 50%; margin: 0;
     /* Room either side for the widest end of the bar (Apply and the account button), so it never reaches them. */
-    max-width: calc(100% - 17.5rem);
+    max-width: calc(100% - 13rem);
     font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.005em; line-height: 1.25;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     /* Centred with transform, not the translate property: the CSS minifier drops translate from a rule that also
@@ -1125,11 +1127,38 @@ dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
   .tab-bar[data-min="true"] .tab-cell[data-active="true"] .tab-icon { translate: 0 0.45rem; }
   .tab-item:focus-visible { outline: none; }
   .tab-item:focus-visible::after { content: ""; position: absolute; inset: 0.3125rem; border-radius: 999px; box-shadow: 0 0 0 2px var(--color-gold-hi); }
-  .tab-badge {
-    position: absolute; top: -0.4rem; right: -0.7rem; display: grid; place-items: center;
-    min-width: 1.2rem; height: 1.2rem; padding: 0 0.3rem; border-radius: 999px;
+
+  /* Apply: the club's mark at the heart of the bar. A disc of brushed gold (the logo's own range, lit from the top
+     left like the metal ring on the desktop Store link) with the star in ink, and its word in gold beneath. It never
+     takes the lens: it is an action, not a place. */
+  .tab-apply { color: var(--color-gold-hi); }
+  .tab-apply-disc {
+    /* 2rem across but only 1.5rem in the row (it rises half a rem), so its word lines up with the other labels. */
+    display: grid; place-items: center; width: 2rem; height: 2rem; margin-top: -0.5rem; border-radius: 999px; color: #17130c;
+    background:
+      radial-gradient(120% 90% at 30% 15%, rgb(255 246 220 / 0.75), rgb(255 246 220 / 0) 55%),
+      linear-gradient(145deg, #f3dca6 0%, #d9b46f 40%, #b8914f 75%, #a07c40 100%);
+    box-shadow: inset 0 1px 0 rgb(255 250 235 / 0.7), inset 0 -1px 0 rgb(80 56 20 / 0.45), 0 0 0 1px rgb(20 16 8 / 0.6), 0 6px 16px -6px rgb(201 164 92 / 0.55);
+    transition: transform 0.14s ease-out, width 0.5s var(--ease-ios), height 0.5s var(--ease-ios), margin 0.5s var(--ease-ios), box-shadow 0.4s;
+  }
+  .tab-apply:active .tab-apply-disc { transform: scale(0.9); }
+  .tab-apply-disc svg { filter: drop-shadow(0 1px 0 rgb(255 240 200 / 0.35)); }
+  /* Shrunk, the Apply disc stays on screen by itself at the trailing corner, full height, ringed in the bar's glass. */
+  .tab-bar[data-min="true"] .tab-cell.tab-cell-apply { opacity: 1; pointer-events: auto; translate: calc((5 - var(--a) - 0.5) * var(--w) - var(--tab-h) / 2) 0; }
+  .tab-bar[data-min="true"] .tab-cell.tab-cell-apply .tab-apply-disc {
+    width: var(--tab-h); height: var(--tab-h); margin-top: 0;
+    box-shadow: inset 0 1px 0 rgb(255 250 235 / 0.7), inset 0 -1px 0 rgb(80 56 20 / 0.45), 0 0 0 1px rgb(20 16 8 / 0.6), 0 18px 36px -12px rgb(0 0 0 / 0.9), 0 8px 24px -10px rgb(201 164 92 / 0.5);
+  }
+  .tab-bar[data-min="true"] .tab-cell-apply .tab-apply-disc svg { width: 1.45rem; height: 1.45rem; }
+  .tab-bar[data-min="true"] .tab-cell-apply .tab-label { opacity: 0; position: absolute; }
+  @media (prefers-contrast: more) { .tab-apply-disc { box-shadow: 0 0 0 1.5px var(--color-bone); } }
+
+  /* The count on the top bar's cart. */
+  .bar-badge {
+    position: absolute; top: -0.3rem; right: -0.35rem; display: grid; place-items: center;
+    min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px;
     background: var(--color-gold-hi); color: var(--color-ink); font-size: 0.6875rem; font-weight: 700;
-    box-shadow: 0 0 0 2px rgb(22 22 25);
+    box-shadow: 0 0 0 2px var(--color-ink);
   }
 
   /* The scroll edge at the foot of the screen: the page darkens softly into the black behind the bar, so a bright photo
@@ -1491,7 +1520,7 @@ button, summary, [role="button"], .btn, .chip { -webkit-user-select: none; user-
     display: grid; gap: 0.3rem; max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap;
     transition: max-width 0.5s var(--ease-float), opacity 0.3s ease-out, padding 0.5s var(--ease-float);
   }
-  .sound-float-meta .sound-title { animation: none; font-size: 0.875rem; }
+  .sound-float-meta .sound-title { animation: none; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; }
   @media (hover: hover) and (pointer: fine) {
     .sound-float:hover .sound-float-meta, .sound-float:focus-within .sound-float-meta { max-width: 8rem; opacity: 1; padding: 0 1.1rem 0 0.75rem; }
   }
@@ -1510,7 +1539,8 @@ button, summary, [role="button"], .btn, .chip { -webkit-user-select: none; user-
       --ease-float: var(--ease-ios);
     }
     body:has(.tab-bar[data-min="true"]) .sound-float { --dx: calc(var(--tab-h) + 0.5rem); --dy: calc(var(--tab-h) + 0.75rem); padding: 0.5rem; }
-    body:has(.tab-bar[data-min="true"]) .sound-float-meta { max-width: 8rem; opacity: 1; padding: 0 1.1rem 0 0.75rem; }
+    /* Between the current tab's circle and the Apply disc: as wide as the room between them allows. */
+    body:has(.tab-bar[data-min="true"]) .sound-float-meta { max-width: min(8rem, calc(100vw - 2 * var(--tab-inset) - 2 * var(--tab-h) - 6.75rem)); opacity: 1; padding: 0 1.1rem 0 0.75rem; }
   }
 }
 @keyframes sound-spin { to { rotate: 1turn; } }

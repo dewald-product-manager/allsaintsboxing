@@ -3,7 +3,7 @@
 
 import { categories } from "@/data/products";
 
-export type TabId = "home" | "train" | "store" | "bag" | "menu";
+export type TabId = "home" | "train" | "apply" | "store" | "menu";
 
 /** Pages that belong to the Train tab: the programmes, the plans and the way in. */
 const TRAIN = [

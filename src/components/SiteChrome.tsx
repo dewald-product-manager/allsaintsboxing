@@ -343,10 +343,24 @@ export function SiteChrome({ trainRows }: { trainRows: MenuRow[] }) {
                 </span>
               )}
             </button>
+            {/* Phones: the cart, where shopping apps keep it, beside the account (Apply lives in the tab bar). */}
+            {!flow && (
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                className="bar-account relative lg:hidden"
+                aria-label={`Open cart, ${ready ? count : 0} items`}
+              >
+                <ShoppingBag className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.9} aria-hidden />
+                {ready && count > 0 && (
+                  <span key={bumps} className={`bar-badge tnum ${bumps ? "bag-bump" : ""}`}>{count}</span>
+                )}
+              </button>
+            )}
             {!flow && (
               <Link
                 href="/apply/"
-                className="bar-apply btn btn-primary"
+                className="bar-apply btn btn-primary hidden lg:inline-flex"
                 data-cta-visible={current && bar.cta}
               >
                 <span className="xl:hidden">Apply</span>
@@ -367,7 +381,7 @@ export function SiteChrome({ trainRows }: { trainRows: MenuRow[] }) {
         <span className="scroll-progress absolute inset-x-0 bottom-0 h-px bg-gold/80" aria-hidden />
       </header>
 
-      <TabBar min={hidden} hidden={flow || typing} onExpand={() => { setHidden(false); document.documentElement.removeAttribute("data-chrome-hidden"); }} onMenu={openMenu} bumps={bumps} />
+      <TabBar min={hidden} hidden={flow || typing} onExpand={() => { setHidden(false); document.documentElement.removeAttribute("data-chrome-hidden"); }} onMenu={openMenu} />
 
       {/* The menu: full screen with giant words on a desktop, a sheet of grouped rows on a phone. */}
       <dialog
