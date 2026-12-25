@@ -30,7 +30,9 @@ export function Img({ name, alt, sizes = "100vw", className = "", priority, posi
   return (
     <>
       {bg && <span aria-hidden className="img-ph" style={{ backgroundColor: bg }} />}
-      <picture className="img-pic">
+      {/* Reveals.tsx marks a photo still loading (data-fade) as soon as it can, which may be before React has woken
+          the section it sits in: that attribute is expected, not a mismatch. */}
+      <picture className="img-pic" suppressHydrationWarning>
         <source type="image/avif" srcSet={avif} sizes={sizes} />
         <img
           src={imgSrc(name, "lg")}

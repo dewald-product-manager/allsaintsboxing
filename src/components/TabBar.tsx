@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { House, Menu, ShoppingBag, Store } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { haptic } from "@/lib/haptics";
@@ -34,6 +35,10 @@ const TABS: Tab[] = [
  * reading's way; scrolling up, reaching the end of the page or tapping the circle brings it back. Tapping the tab
  * you're on goes to its first screen, or back to the top if you're already there. Hidden on wide screens, inside the
  * application and checkout, and while the keyboard is up.
+ *
+ * Legibility comes first (the common failing of glass bars): the glass is dark and dense, the words are full size and
+ * bright, and a soft dark fade rises behind the bar so busy photographs never run straight into it. The lens answers
+ * the finger on touch-down, sliding to the tab being pressed before the page has even changed.
  */
 export function TabBar({ min, hidden, onExpand, onMenu, bumps }: { min: boolean; hidden: boolean; onExpand: () => void; onMenu: () => void; bumps: number }) {
   const pathname = usePathname();
@@ -41,10 +46,31 @@ export function TabBar({ min, hidden, onExpand, onMenu, bumps }: { min: boolean;
   const index = Math.max(0, TABS.findIndex((t) => t.id === active));
   const { count, ready, setOpen } = useCart();
 
+  const bar = useRef<HTMLElement>(null);
+  // Touch-down: the lens slides under the finger at once, and swells a little, as a native tab bar's does.
+  const press = (i: number | null) => {
+    const el = bar.current;
+    if (!el) return;
+    if (i == null) {
+      el.removeAttribute("data-pressing");
+      el.style.removeProperty("--p");
+    } else {
+      el.setAttribute("data-pressing", "");
+      el.style.setProperty("--p", String(i));
+    }
+  };
+
+  // The new page has arrived: the lens now follows the current tab again.
+  useEffect(() => press(null), [pathname]);
+
   const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
   return (
+    <>
+    {/* The scroll edge: the page darkens softly towards the foot of the screen behind the bar. */}
+    <span className="tab-edge lg:hidden" data-hidden={hidden} data-min={min} aria-hidden />
     <nav
+      ref={bar}
       aria-label="Tabs"
       className="tab-bar lg:hidden"
       data-min={min}
@@ -55,8 +81,21 @@ export function TabBar({ min, hidden, onExpand, onMenu, bumps }: { min: boolean;
       <span className="tab-glass" aria-hidden />
       <span className="tab-lens" aria-hidden />
       <ul className="tab-items">
-        {TABS.map((t) => {
+        {TABS.map((t, i) => {
           const on = t.id === active;
+          // Pressing a tab other than the one you're on previews the move; the shrunk bar's circle stays put.
+          const pressHandlers = {
+            onPointerDown: (e: React.PointerEvent) => {
+              if (e.button === 0 && !min) press(i);
+            },
+            // Lifted on another place's tab, the lens stays there while that page arrives, rather than springing back.
+            onPointerUp: () => (t.href && !on ? bar.current?.removeAttribute("data-pressing") : press(null)),
+            onPointerCancel: () => press(null),
+            // A touch "leaves" right after it lifts; only a finger sliding off a held tab cancels the preview.
+            onPointerLeave: () => {
+              if (bar.current?.hasAttribute("data-pressing")) press(null);
+            },
+          };
           const content = (
             <>
               <span className="tab-icon relative">
@@ -74,6 +113,7 @@ export function TabBar({ min, hidden, onExpand, onMenu, bumps }: { min: boolean;
                 <Link
                   href={t.href}
                   className="tab-item"
+                  {...pressHandlers}
                   aria-current={on ? "page" : undefined}
                   // Switching tabs cross-fades; the tab you're on returns to its first screen like a step back.
                   data-nav={on ? "back" : "tab"}
@@ -95,6 +135,7 @@ export function TabBar({ min, hidden, onExpand, onMenu, bumps }: { min: boolean;
                 <button
                   type="button"
                   className="tab-item"
+                  {...pressHandlers}
                   aria-haspopup="dialog"
                   aria-label={t.id === "bag" ? `Bag, ${ready ? count : 0} items` : undefined}
                   onClick={() => {
@@ -112,5 +153,6 @@ export function TabBar({ min, hidden, onExpand, onMenu, bumps }: { min: boolean;
         })}
       </ul>
     </nav>
+    </>
   );
 }

@@ -997,7 +997,7 @@ dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
   /* Round glass buttons: Back in the bar, the sheets' close button. */
   .glass-button {
     display: grid; place-items: center; flex: none; border-radius: 999px; color: var(--color-bone);
-    background: rgb(40 40 44 / 0.55);
+    background: rgb(34 34 38 / 0.72);
     -webkit-backdrop-filter: blur(12px) saturate(1.5);
     backdrop-filter: blur(12px) saturate(1.5);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.07);
@@ -1008,9 +1008,9 @@ dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
   /* The account corner: a glass circle on a phone, a ringed circle the height of the Apply button on a desktop. */
   .bar-account {
     display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 999px;
-    color: var(--color-bone); background: rgb(40 40 44 / 0.55);
+    color: var(--color-bone); background: rgb(34 34 38 / 0.72);
     -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.08);
     transition: transform 0.15s ease-out, background-color 0.25s, box-shadow 0.25s, color 0.25s;
   }
   .bar-account:active { transform: scale(0.9); }
@@ -1060,8 +1060,12 @@ dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
   }
 
   /* ---------- Tab bar ---------- */
+  /* A floating capsule of dark, dense glass. Readable before pretty: the glass lets colour through but not detail, the
+     words are 11px semibold in near-full bone (about 11:1 on the glass), and the current tab sits in a gold-tinted lens
+     with its icon filled, so where you are reads at a glance and never by colour alone. */
   .tab-bar {
     --w: calc((100vw - 2 * var(--tab-inset)) / 5);
+    --glass: rgb(22 22 25 / 0.9);
     position: fixed; z-index: 45;
     left: var(--tab-inset); right: var(--tab-inset); bottom: var(--tab-bottom);
     height: var(--tab-h);
@@ -1072,22 +1076,31 @@ dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
   .tab-glass {
     position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
     border-radius: 999px;
-    background: rgb(26 26 29 / 0.7);
-    -webkit-backdrop-filter: blur(20px) saturate(1.8);
-    backdrop-filter: blur(20px) saturate(1.8);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.1), 0 16px 36px -14px rgb(0 0 0 / 0.9);
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 55%), var(--glass);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
+    /* A hairline rim, a lit top edge, and a deep soft shadow that lifts the capsule off the page. */
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 1px 2px rgb(0 0 0 / 0.5),
+      0 18px 40px -12px rgb(0 0 0 / 0.95);
     transition: width 0.5s var(--ease-ios);
   }
   .tab-bar[data-min="true"] .tab-glass { width: var(--tab-h); }
-  /* The lens behind the current tab slides to the next one. */
+  /* The lens behind the current tab: warm, lit at its top edge. It follows a press at once (--p), swelling slightly
+     under the finger, and settles on the new tab as its page arrives. */
   .tab-lens {
-    position: absolute; top: 0.3rem; bottom: 0.3rem; left: 0.3rem;
-    width: calc(var(--w) - 0.6rem);
-    border-radius: 999px; background: rgb(255 255 255 / 0.085);
-    translate: calc(var(--i) * var(--w)) 0;
-    transition: translate 0.5s var(--ease-ios), width 0.5s var(--ease-ios);
+    position: absolute; top: 0.3125rem; bottom: 0.3125rem; left: 0.3125rem;
+    width: calc(var(--w) - 0.625rem);
+    border-radius: 999px;
+    background: linear-gradient(to bottom, rgb(227 196 134 / 0.2), rgb(227 196 134 / 0.11));
+    box-shadow: inset 0 0 0 1px rgb(227 196 134 / 0.22), inset 0 1px 0 rgb(255 240 210 / 0.18);
+    translate: calc(var(--p, var(--i)) * var(--w)) 0;
+    transition: translate 0.5s var(--ease-ios), width 0.5s var(--ease-ios), scale 0.3s var(--ease-ios);
   }
-  .tab-bar[data-min="true"] .tab-lens { translate: 0 0; width: calc(var(--tab-h) - 0.6rem); }
+  .tab-bar[data-pressing] .tab-lens { scale: 1.06; transition: translate 0.32s var(--ease-ios), width 0.5s var(--ease-ios), scale 0.18s ease-out; }
+  .tab-bar[data-min="true"] .tab-lens { translate: 0 0; width: calc(var(--tab-h) - 0.625rem); }
   .tab-items { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 100%; }
   .tab-cell { display: grid; transition: opacity 0.3s ease-out, translate 0.5s var(--ease-ios); }
   .tab-bar[data-min="true"] .tab-cell:not([data-active="true"]) { opacity: 0; pointer-events: none; }
@@ -1097,20 +1110,53 @@ dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
   /* Shrunk, the current tab moves into the circle at the leading corner. */
   .tab-bar[data-min="true"] .tab-cell[data-active="true"] { translate: calc(var(--tab-h) / 2 - (var(--i) + 0.5) * var(--w)) 0; }
   .tab-item {
-    display: grid; place-items: center; align-content: center; gap: 0.2rem;
-    color: rgb(236 232 223 / 0.62); touch-action: manipulation;
+    position: relative; display: grid; place-items: center; align-content: center; gap: 0.25rem;
+    border-radius: 999px; color: rgb(236 232 223 / 0.86); touch-action: manipulation;
+    transition: color 0.25s ease-out;
   }
   .tab-cell[data-active="true"] .tab-item { color: var(--color-gold-hi); }
+  /* The current tab's icon is filled in its own gold, as a native bar swaps to the filled symbol. */
+  .tab-icon svg { fill: transparent; transition: fill 0.25s ease-out; }
+  .tab-cell[data-active="true"] .tab-icon svg { fill: rgb(227 196 134 / 0.22); }
   .tab-icon { display: grid; place-items: center; transition: transform 0.12s ease-out, translate 0.5s var(--ease-ios); }
-  .tab-item:active .tab-icon { transform: scale(0.86); }
-  .tab-label { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1; transition: opacity 0.25s; }
+  .tab-item:active .tab-icon { transform: scale(0.88); }
+  .tab-label { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.005em; line-height: 1; transition: opacity 0.25s; }
   .tab-bar[data-min="true"] .tab-label { opacity: 0; }
-  .tab-bar[data-min="true"] .tab-cell[data-active="true"] .tab-icon { translate: 0 0.42rem; }
+  .tab-bar[data-min="true"] .tab-cell[data-active="true"] .tab-icon { translate: 0 0.45rem; }
+  .tab-item:focus-visible { outline: none; }
+  .tab-item:focus-visible::after { content: ""; position: absolute; inset: 0.3125rem; border-radius: 999px; box-shadow: 0 0 0 2px var(--color-gold-hi); }
   .tab-badge {
-    position: absolute; top: -0.4rem; right: -0.65rem; display: grid; place-items: center;
-    min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px;
-    background: var(--color-gold); color: var(--color-ink); font-size: 0.66rem; font-weight: 700;
-    box-shadow: 0 0 0 2px #1a1a1d;
+    position: absolute; top: -0.4rem; right: -0.7rem; display: grid; place-items: center;
+    min-width: 1.2rem; height: 1.2rem; padding: 0 0.3rem; border-radius: 999px;
+    background: var(--color-gold-hi); color: var(--color-ink); font-size: 0.6875rem; font-weight: 700;
+    box-shadow: 0 0 0 2px rgb(22 22 25);
+  }
+
+  /* The scroll edge at the foot of the screen: the page darkens softly into the black behind the bar, so a bright photo
+     scrolling under it never meets the glass head on. A plain gradient: no blur to redraw while scrolling. */
+  .tab-edge {
+    position: fixed; z-index: 37; /* under the bottom bars and the small player, over the page */ inset: auto 0 0 0; height: calc(var(--dock) + 1.5rem); pointer-events: none;
+    background: linear-gradient(to top, rgb(10 10 11 / 0.82), rgb(10 10 11 / 0.55) 45%, rgb(10 10 11 / 0));
+    transition: opacity 0.4s ease-out;
+  }
+  .tab-edge[data-min="true"] { opacity: 0.7; }
+  .tab-edge[data-hidden="true"] { opacity: 0; }
+
+  /* The phone's own settings. Reduce Transparency: solid surfaces, no glass. Increase Contrast: brighter words and
+     firmer edges on every floating control. */
+  @media (prefers-reduced-transparency: reduce) {
+    .tab-bar { --glass: rgb(24 24 27); }
+    .tab-glass, .glass-button, .bar-account, .sound-float { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    .glass-button, .bar-account { background-color: rgb(40 40 44) !important; }
+    .sound-float { background: rgb(24 24 27) !important; }
+    .bar-edge { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(10 10 11); -webkit-mask-image: none; mask-image: none; inset: 0; }
+  }
+  @media (prefers-contrast: more) {
+    .tab-bar { --glass: rgb(14 14 16 / 0.96); }
+    .tab-item { color: var(--color-bone); }
+    .tab-glass { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32), 0 18px 40px -12px rgb(0 0 0 / 0.95); }
+    .tab-lens { box-shadow: inset 0 0 0 1.5px var(--color-gold-hi); }
+    .glass-button, .bar-account { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); }
   }
 
   /* ---------- Sheets ---------- */
@@ -1241,7 +1287,7 @@ dialog:modal { overscroll-behavior: contain; }
 @keyframes page-return { from { translate: -30% 0; filter: brightness(0.6); } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
-  .tab-bar, .tab-glass, .tab-lens, .tab-cell, .tab-icon, .bar-title, .bar-apply, .bar-back, .rail-back, .rail-back svg { transition: none; animation: none; }
+  .tab-bar, .tab-glass, .tab-lens, .tab-cell, .tab-icon, .tab-edge, .bar-title, .bar-apply, .bar-back, .rail-back, .rail-back svg { transition: none; animation: none; }
 }
 
 /* ---------- Touch ---------- */
@@ -1455,11 +1501,12 @@ button, summary, [role="button"], .btn, .chip { -webkit-user-select: none; user-
     .sound-float {
       left: var(--tab-inset);
       bottom: var(--dock);
-      background: rgb(26 26 29 / 0.7);
-      -webkit-backdrop-filter: blur(20px) saturate(1.8);
-      backdrop-filter: blur(20px) saturate(1.8);
-      border-color: rgb(255 255 255 / 0.09);
-      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 16px 36px -14px rgb(0 0 0 / 0.9);
+      /* The same dark, dense glass as the tab bar, so the two read as one family. */
+      background: linear-gradient(to bottom, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 55%), rgb(22 22 25 / 0.9);
+      -webkit-backdrop-filter: blur(24px) saturate(1.6);
+      backdrop-filter: blur(24px) saturate(1.6);
+      border-color: rgb(255 255 255 / 0.1);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.5), 0 18px 40px -12px rgb(0 0 0 / 0.95);
       --ease-float: var(--ease-ios);
     }
     body:has(.tab-bar[data-min="true"]) .sound-float { --dx: calc(var(--tab-h) + 0.5rem); --dy: calc(var(--tab-h) + 0.75rem); padding: 0.5rem; }
