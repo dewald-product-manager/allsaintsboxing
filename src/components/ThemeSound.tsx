@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { asset } from "@/lib/base";
 
@@ -16,6 +16,8 @@ const noop = () => () => {};
 const yes = () => true;
 const no = () => false;
 const LENGTH = 99.4; // seconds, until the file reports its own
+// The small player rests (steps out of sight) after this long untouched, unless the song is playing.
+const REST_MS = 10_000;
 // The song's loudness in 48 slices of about two seconds each (RMS of the master): the bell and the announcer, the
 // chant, the drops. While the song waits, the bars breathe in this shape. Recompute it if the master changes.
 const WAVE = [
@@ -858,6 +860,12 @@ export function ThemeSound({ className = "" }: { className?: string }) {
   const [state, setState] = useState<State>("off");
   const [started, setStarted] = useState(false);
   const [away, setAway] = useState(false);
+  // The small player, left alone for ten seconds while the song isn't playing, steps away so the tab bar has the foot
+  // of the screen to itself. Touching it, pointing at it or starting the song keeps it; scrolling back up to the
+  // opening stage and away again brings it back.
+  const [rest, setRest] = useState(false);
+  const [hold, setHold] = useState(false);
+  const [poke, setPoke] = useState(0);
   // True in the browser, false while prerendering, so the portal is made only where there is a body to put it in.
   const mounted = useSyncExternalStore(noop, yes, no);
   const player = useRef<Player | null>(null);
@@ -877,6 +885,7 @@ export function ThemeSound({ className = "" }: { className?: string }) {
       (s) => {
         lit.current = s !== "off";
         setState(s);
+        if (s !== "off") setRest(false);
         eq.current?.kick();
       },
       () => eq.current?.kick(),
@@ -889,7 +898,7 @@ export function ThemeSound({ className = "" }: { className?: string }) {
     const g = glow.current;
     eq.current =
       r && t && c && d && g
-        ? createEqualizer({ root: r, track: t, canvas: c, disc: d, glow: g, player: () => player.current, lit: () => lit.current, float: () => float.current, away: setAway })
+        ? createEqualizer({ root: r, track: t, canvas: c, disc: d, glow: g, player: () => player.current, lit: () => lit.current, float: () => float.current, away: (gone) => { setAway(gone); if (!gone) setRest(false); } })
         : null;
     return () => {
       eq.current?.dispose();
@@ -898,6 +907,13 @@ export function ThemeSound({ className = "" }: { className?: string }) {
       player.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!away || state !== "off" || rest || hold) return;
+    const t = window.setTimeout(() => setRest(true), REST_MS);
+    return () => clearTimeout(t);
+  }, [away, state, rest, hold, poke]);
+  const touch = () => setPoke((n) => n + 1);
 
   const press = () => {
     setStarted(true);
@@ -1051,7 +1067,17 @@ export function ThemeSound({ className = "" }: { className?: string }) {
       {/* The small player is there from the start, played or not, whenever the page covers the opening stage. */}
       {mounted &&
         createPortal(
-          <div ref={float} className="sound-float" data-state={state} data-show={away}>
+          <div
+            ref={float}
+            className="sound-float"
+            data-state={state}
+            data-show={away && !rest}
+            onPointerDown={touch}
+            onPointerEnter={(e) => e.pointerType === "mouse" && setHold(true)}
+            onPointerLeave={() => { setHold(false); touch(); }}
+            onFocus={() => setHold(true)}
+            onBlur={() => { setHold(false); touch(); }}
+          >
             <button type="button" className="sound-toggle" aria-label={label} onClick={press}>
               <span className="sound-disc">
                 <Ring />

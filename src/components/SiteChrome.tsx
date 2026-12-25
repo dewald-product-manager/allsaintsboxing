@@ -82,31 +82,43 @@ export function SiteChrome({ trainRows }: { trainRows: MenuRow[] }) {
   }, [count, ready]);
 
   useEffect(() => {
-    // Reading down the page, the chrome steps out of the way: the desktop header slides up, the phone's tab bar shrinks
-    // to a circle. It comes back on the way up and at the end of the page. Read at most once a frame, and only touch
-    // state when something actually changes.
+    // Reading down the page, the chrome steps out of the way. Desktops: the header slides up on the way down and comes
+    // back on the way up. Phones: the full tab bar stays nearly all the time; only a long, steady run down the page
+    // tucks it into its circle, and it opens again the moment the thumb goes up, stops scrolling, or reaches the end.
+    // Read at most once a frame, and only touch state when something actually changes.
     const wide = window.matchMedia("(min-width: 64rem)");
-    let last = window.scrollY, frame = 0, wasScrolled: boolean | null = null, wasHidden: boolean | null = null;
+    let last = window.scrollY, from = last, dir = 0, frame = 0, idle = 0;
+    let wasScrolled: boolean | null = null, wasHidden = false;
+    const set = (hidden: boolean) => {
+      if (hidden === wasHidden) return;
+      setHidden((wasHidden = hidden));
+      // Floating bars further down the page (the store's categories) step away with it.
+      document.documentElement.toggleAttribute("data-chrome-hidden", hidden);
+    };
     const read = () => {
       frame = 0;
       const y = window.scrollY;
       const scrolled = y > (wide.matches ? 40 : 6);
       if (scrolled !== wasScrolled) setScrolled((wasScrolled = scrolled));
-      if (Math.abs(y - last) > 6) {
-        const end = document.documentElement.scrollHeight - window.innerHeight - 80;
-        const hidden = y > last && y > (wide.matches ? 480 : 140) && y < end;
-        if (hidden !== wasHidden) {
-          setHidden((wasHidden = hidden));
-          // Floating bars further down the page (the store's categories) step away with it.
-          document.documentElement.toggleAttribute("data-chrome-hidden", hidden);
-        }
-        last = y;
+      const d = y - last;
+      if (Math.abs(d) < 3) return;
+      const nd = d > 0 ? 1 : -1;
+      if (nd !== dir) { dir = nd; from = last; } // where this run in one direction began
+      last = y;
+      const end = y > document.documentElement.scrollHeight - window.innerHeight - 80;
+      if (wide.matches) {
+        set(dir > 0 && y > 480 && !end);
+        return;
       }
+      if (end || y < 140 || (dir < 0 && from - y > 24)) set(false);
+      else if (dir > 0 && y - from > 360) set(true);
+      clearTimeout(idle);
+      idle = window.setTimeout(() => { if (!wide.matches) { set(false); from = last; } }, 1100); // a fresh run starts here
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(read); };
     read();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); clearTimeout(idle); };
   }, []);
 
   // A phone's keyboard covers the foot of the screen: the tab bar goes while a field has focus, as it does in an app.

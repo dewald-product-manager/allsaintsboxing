@@ -43,9 +43,10 @@ const APPLY = TABS.findIndex((t) => t.id === "apply");
  * theirs. Home, Train, Store and Menu either side, and in the middle the club's own mark: a gold disc with the star,
  * for the one thing the site exists to do, applying to train. It is always one thumb's reach away.
  *
- * Scrolling down, the bar steps aside the way an iOS 26 bar does: the current tab shrinks into a circle at the leading
- * corner (the small sound player tucks in beside it) and the gold Apply disc waits on its own at the trailing corner.
- * Scrolling up, reaching the end of the page or tapping the circle brings the bar back. Tapping the tab you're on goes
+ * The full bar is there nearly all the time. Only a long, steady run down the page makes it step aside the way an
+ * iOS 26 bar does: the current tab shrinks into a circle at the leading corner (the small sound player tucks in beside
+ * it) and the gold Apply disc waits on its own at the trailing corner. The moment scrolling stops, turns upward or
+ * reaches the end of the page, or the circle is tapped, the bar springs back open. Tapping the tab you're on goes
  * to its first screen, or back to the top if you're already there. Hidden on wide screens, inside the application and
  * checkout, and while the keyboard is up.
  *
@@ -60,13 +61,15 @@ export function TabBar({ min, hidden, onExpand, onMenu }: { min: boolean; hidden
 
   const bar = useRef<HTMLElement>(null);
   // Touch-down: the lens slides under the finger at once, and swells a little, as a native tab bar's does.
-  const press = (i: number | null) => {
+  const press = (i: number | null, x?: number) => {
     const el = bar.current;
     if (!el) return;
     if (i == null) {
       el.removeAttribute("data-pressing");
       el.style.removeProperty("--p");
     } else {
+      // Where the finger landed, for the glow in the glass: one layout read on touch-down, nothing written before it.
+      if (x != null) el.style.setProperty("--tx", `${x - el.getBoundingClientRect().left}px`);
       el.setAttribute("data-pressing", "");
       el.style.setProperty("--p", String(i));
     }
@@ -102,7 +105,7 @@ export function TabBar({ min, hidden, onExpand, onMenu }: { min: boolean; hidden
               ? {}
               : {
                   onPointerDown: (e: React.PointerEvent) => {
-                    if (e.button === 0 && !min) press(i);
+                    if (e.button === 0 && !min) press(i, e.clientX);
                   },
                   // Lifted on another place's tab, the lens stays there while that page arrives, rather than springing back.
                   onPointerUp: () => (t.href && !on ? bar.current?.removeAttribute("data-pressing") : press(null)),
