@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Img } from "./Img";
 
 export type IndexItem = { key: string; name: string; display: string; summary: string; href: string; image: string; imageAlt: string };
 
 /**
  * Programme index. On desktop the names sit dimmed until hovered or focused, when gold wipes across
- * the word and its photo wipes up in the sticky panel beside the list. On phones it is a plain list.
+ * the word and its photo wipes up in the sticky panel beside the list. On phones and tablets it is a shelf of cards.
  */
 export function ProgrammeIndex({ items }: { items: IndexItem[] }) {
   const [active, setActive] = useState(0);
@@ -16,7 +16,8 @@ export function ProgrammeIndex({ items }: { items: IndexItem[] }) {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
-      <ul className="border-t border-line">
+      <Shelf items={items} />
+      <ul className="hidden border-t border-line lg:block">
         {items.map((p, i) => (
           <li key={p.key} className="border-b border-line">
             <Link
@@ -26,17 +27,11 @@ export function ProgrammeIndex({ items }: { items: IndexItem[] }) {
               onFocus={() => setActive(i)}
               className="pi-row group grid grid-cols-[1fr_auto] items-center gap-6 py-5 lg:py-6"
             >
-              <span className="grid gap-2">
-                <span className="pi-name display relative block text-[clamp(2.8rem,7.2vw,7rem)] leading-[0.86]">
+              <span className="pi-name display relative block text-[clamp(2.8rem,7.2vw,7rem)] leading-[0.86]">
+                {p.display}
+                <span className="pi-fill gold-text absolute inset-0" aria-hidden>
                   {p.display}
-                  <span className="pi-fill gold-text absolute inset-0" aria-hidden>
-                    {p.display}
-                  </span>
                 </span>
-                <span className="text-bone/70 lg:hidden">{p.summary}</span>
-              </span>
-              <span className="relative block h-24 w-[4.5rem] overflow-hidden rounded-sm lg:hidden">
-                <Img name={p.image} alt="" sizes="72px" />
               </span>
             </Link>
           </li>
@@ -61,6 +56,67 @@ export function ProgrammeIndex({ items }: { items: IndexItem[] }) {
             </Link>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Phones and tablets: a shelf of cards swiped sideways, the way an app browses a collection. Each card is the
+ * programme's photo with its name and line underneath, on plain black. The next card peeks in from the edge, and the
+ * dots under the shelf say where you are; tapping a dot moves there.
+ */
+function Shelf({ items }: { items: IndexItem[] }) {
+  const [at, setAt] = useState(0);
+  const shelf = useRef<HTMLUListElement>(null);
+  const frame = useRef(0);
+
+  const step = () => {
+    const el = shelf.current;
+    const first = el?.firstElementChild as HTMLElement | null;
+    const second = first?.nextElementSibling as HTMLElement | null;
+    return first && second ? second.offsetLeft - first.offsetLeft : 1;
+  };
+  const onScroll = () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const el = shelf.current;
+      if (!el) return;
+      // At the far end the last card may not reach the snap line, so the last dot lights when the shelf can go no further.
+      const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+      setAt(end ? items.length - 1 : Math.round(el.scrollLeft / step()));
+    });
+  };
+  const go = (i: number) => {
+    const el = shelf.current;
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: i * step(), behavior: reduce ? "auto" : "smooth" });
+  };
+
+  return (
+    <div className="grid gap-5 lg:hidden">
+      <ul ref={shelf} className="pi-shelf" onScroll={onScroll}>
+        {items.map((p, i) => (
+          <li key={p.key} className="pi-card" data-reveal suppressHydrationWarning style={{ "--d": `${Math.min(i, 2) * 70}ms` } as React.CSSProperties}>
+            <Link href={p.href} className="grid gap-4">
+              <span className="pi-card-photo relative block aspect-[4/5] overflow-hidden bg-steel">
+                <Img name={p.image} alt="" sizes="(min-width: 40rem) 22rem, 80vw" className="grade" />
+              </span>
+              <span className="grid gap-1.5 pr-2">
+                <span className="display text-[2.35rem] leading-[0.9]">{p.display}</span>
+                <span className="text-bone/70">{p.summary}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="pi-dots" role="group" aria-label="Programmes">
+        {items.map((p, i) => (
+          <button key={p.key} type="button" aria-label={`Show ${p.name.toLowerCase()}`} aria-current={i === at || undefined} onClick={() => go(i)}>
+            <span />
+          </button>
+        ))}
       </div>
     </div>
   );

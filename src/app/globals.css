@@ -345,7 +345,7 @@ body::after {
      it only shows where the boxer's cut-out covers a letter. */
   /* At this size the full weight clogs the counters: 800 with a little tracking reads cleaner and more expensive. */
   /* Phones: "BOXING." (about 3em wide) runs most of the screen's width. */
-  .hero-line { font-size: clamp(3.5rem, 27.5vw, 8.5rem); font-weight: 800; letter-spacing: 0.006em; }
+  .hero-line { font-size: clamp(3.5rem, 31vw, 9.25rem); font-weight: 800; letter-spacing: 0.006em; }
   @media (min-width: 64rem) { .hero-line { font-size: clamp(5.5rem, 9.5vw, 11rem); } }
   .hero-trace .hero-line { color: transparent; -webkit-text-stroke: 1.5px var(--color-bone); }
   /* The outline layer is blended with lighten and drawn no brighter than the darkest gold in the fill, and the fill is
@@ -451,6 +451,17 @@ body::after {
     transform: translate3d(0, 0.22em, 0);
     transition: opacity 0.75s var(--ease-reveal), transform 0.9s var(--ease-reveal);
     transition-delay: var(--d, 0ms);
+  }
+  /* Phones and tablets: an app's pace. Things arrive sooner, travel less and settle faster, on the iOS sheet curve, and
+     photos surface in under a second instead of drifting in; a thumb scrolls far faster than a mouse wheel. */
+  @media (max-width: 63.99rem) {
+    .js [data-reveal], .js h2[data-reveal], .js h3[data-reveal] {
+      transform: translate3d(0, 12px, 0);
+      transition: opacity 0.45s ease-out, transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+      transition-delay: min(var(--d, 0ms), 140ms);
+    }
+    .js [data-clip]::after { transition-duration: 0.95s; transition-delay: min(var(--d, 0ms), 140ms); }
+    .js [data-clip] img { transform: scale(1.04); transition-duration: 1.1s; transition-delay: min(var(--d, 0ms), 140ms); }
   }
 
   /* ---------- Header behaviour ---------- */
@@ -1557,9 +1568,9 @@ button, summary, [role="button"], .btn, .chip { -webkit-user-select: none; user-
 .field-msg[data-error] { color: #f3a3a8; animation: msg-in 0.22s var(--ease-out-quint); }
 @keyframes msg-in { from { opacity: 0; transform: translateY(-3px); } }
 
-.group { display: grid; gap: 0.75rem; min-width: 0; }
-.group-legend { margin-bottom: 0.9rem; font-weight: 600; color: var(--color-bone); }
-.group[data-state="invalid"] .choice, .parq-row[data-state="invalid"] .choice, .group[data-state="invalid"] .pill-choice span { border-color: rgb(224 82 90 / 0.6); }
+.field-group { display: grid; gap: 0.75rem; min-width: 0; }
+.field-group-legend { margin-bottom: 0.9rem; font-weight: 600; color: var(--color-bone); }
+.field-group[data-state="invalid"] .choice, .parq-row[data-state="invalid"] .choice, .field-group[data-state="invalid"] .pill-choice span { border-color: rgb(224 82 90 / 0.6); }
 [data-state="invalid"] > .check input { outline: 2px solid #e0525a; outline-offset: 2px; border-radius: 3px; }
 
 .parq-row { display: grid; gap: 0.75rem; padding: 1rem 0; border-bottom: 1px solid var(--color-line); }
@@ -1616,9 +1627,16 @@ button, summary, [role="button"], .btn, .chip { -webkit-user-select: none; user-
 }
 
 /* A photo melted into the page in an oval around its subject, so no edge of the frame shows (Classes "When"). */
+/* Phones: full width, so only the top and bottom melt. */
 .melt-frame {
-  -webkit-mask-image: radial-gradient(ellipse 54% 64% at 56% 44%, #000 46%, rgb(0 0 0 / 0.72) 64%, rgb(0 0 0 / 0.28) 82%, transparent 97%);
-  mask-image: radial-gradient(ellipse 54% 64% at 56% 44%, #000 46%, rgb(0 0 0 / 0.72) 64%, rgb(0 0 0 / 0.28) 82%, transparent 97%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
+}
+@media (min-width: 64rem) {
+  .melt-frame {
+    -webkit-mask-image: radial-gradient(ellipse 54% 64% at 56% 44%, #000 46%, rgb(0 0 0 / 0.72) 64%, rgb(0 0 0 / 0.28) 82%, transparent 97%);
+    mask-image: radial-gradient(ellipse 54% 64% at 56% 44%, #000 46%, rgb(0 0 0 / 0.72) 64%, rgb(0 0 0 / 0.28) 82%, transparent 97%);
+  }
 }
 
 /* Melt every edge of a photo into the page (Champions on home): two crossed ramps, kept where both are opaque. */
@@ -1630,13 +1648,11 @@ button, summary, [role="button"], .btn, .chip { -webkit-user-select: none; user-
 }
 
 /* "Your corner" mood image: low, warm-grey, melting into the page to the right and at top and bottom. */
-.corner-mood {
-  position: absolute; z-index: -1; inset: 0 0 auto 0; height: 34rem; opacity: 0.32; pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 55%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 55%, transparent);
-}
+/* Phones: none. The heading and the coaches stand on plain black. */
+.corner-mood { display: none; }
 @media (min-width: 64rem) {
   .corner-mood {
+    display: block; position: absolute; z-index: -1; pointer-events: none;
     inset: 0 auto 0 0; width: 62%; height: auto; opacity: 0.38;
     -webkit-mask-image: linear-gradient(to right, #000 30%, transparent 96%), linear-gradient(to bottom, transparent, #000 22%, #000 72%, transparent);
     -webkit-mask-composite: source-in;
@@ -1875,3 +1891,27 @@ button, summary, [role="button"], .btn, .chip { -webkit-user-select: none; user-
 }
 @media (min-width: 80rem) { .app-stage { zoom: 0.9; } }
 @media (min-width: 96rem) { .app-stage { zoom: 1; } }
+
+/* ---------- Programme shelf (phones and tablets, ProgrammeIndex.tsx) ---------- */
+/* Cards snap to the page's left edge; the next one peeks in, the scrollbar stays out of sight, and a sideways swipe
+   never drags the page with it. */
+.pi-shelf {
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(80%, 22rem); gap: 0.875rem;
+  margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.pi-shelf::-webkit-scrollbar { display: none; }
+.pi-card { scroll-snap-align: start; scroll-snap-stop: always; }
+.pi-card a { touch-action: manipulation; -webkit-touch-callout: none; transition: transform 0.16s ease-out; }
+.pi-card a:active { transform: scale(0.97); }
+.pi-card-photo { border-radius: 14px; }
+.pi-card-photo img { transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1); }
+.pi-card a:active .pi-card-photo img { transform: scale(1.03); }
+/* Where you are: the current dot stretches into a gold bar. Each dot has a full-size target around it. */
+.pi-dots { display: flex; justify-content: center; }
+.pi-dots button { display: grid; place-items: center; width: 1.75rem; height: 2.75rem; touch-action: manipulation; }
+.pi-dots span { display: block; width: 0.4rem; height: 0.4rem; border-radius: 999px; background: rgb(236 232 223 / 0.28); transition: width 0.35s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.25s; }
+.pi-dots [aria-current="true"] span { width: 1.25rem; background: var(--color-gold); }
+@media (prefers-reduced-motion: reduce) {
+  .pi-card a, .pi-card-photo img, .pi-dots span { transition: none; }
+}

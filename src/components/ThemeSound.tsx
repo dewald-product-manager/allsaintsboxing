@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { asset } from "@/lib/base";
 
@@ -12,6 +12,9 @@ const SOURCES: [src: string, type: string][] = [
   [asset("/audio/get-up.ad307982.webm"), 'audio/webm; codecs="opus"'],
 ];
 const TITLE = "Get Up";
+const noop = () => () => {};
+const yes = () => true;
+const no = () => false;
 const LENGTH = 99.4; // seconds, until the file reports its own
 // The song's loudness in 48 slices of about two seconds each (RMS of the master): the bell and the announcer, the
 // chant, the drops. While the song waits, the bars breathe in this shape. Recompute it if the master changes.
@@ -855,6 +858,8 @@ export function ThemeSound({ className = "" }: { className?: string }) {
   const [state, setState] = useState<State>("off");
   const [started, setStarted] = useState(false);
   const [away, setAway] = useState(false);
+  // True in the browser, false while prerendering, so the portal is made only where there is a body to put it in.
+  const mounted = useSyncExternalStore(noop, yes, no);
   const player = useRef<Player | null>(null);
   const eq = useRef<Eq | null>(null);
   const lit = useRef(false);
@@ -1043,7 +1048,8 @@ export function ThemeSound({ className = "" }: { className?: string }) {
           </span>
         </div>
       </div>
-      {started &&
+      {/* The small player is there from the start, played or not, whenever the page covers the opening stage. */}
+      {mounted &&
         createPortal(
           <div ref={float} className="sound-float" data-state={state} data-show={away}>
             <button type="button" className="sound-toggle" aria-label={label} onClick={press}>
@@ -1053,7 +1059,7 @@ export function ThemeSound({ className = "" }: { className?: string }) {
               </span>
             </button>
             <span className="sound-float-meta" aria-hidden>
-              <span className="sound-title">{TITLE}</span>
+              <span className="sound-title">{started ? TITLE : "Hear the sound"}</span>
               <span className="sound-time">
                 <span data-now>{start}</span> / {total}
               </span>

@@ -398,8 +398,8 @@ export function ApplicationForm() {
           <p className="text-bone/75">
             The coaches use this to keep you safe. Only academy management and coaches see it.
           </p>
-          <fieldset className="group">
-            <legend className="group-legend">Health check</legend>
+          <fieldset className="field-group">
+            <legend className="field-group-legend">Health check</legend>
             <div className="border-t border-line">
               {parq.map((q, i) => (
                 <ParqRow key={q} n={i + 1} q={q} />

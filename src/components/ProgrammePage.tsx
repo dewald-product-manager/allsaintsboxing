@@ -7,6 +7,7 @@ import { serviceJsonLd } from "@/lib/schema";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { Faq } from "./Faq";
 import { Img } from "./Img";
+import { imgRatio } from "@/lib/img";
 import { Ledger } from "./Ledger";
 import { ApplyBand } from "./ApplyBand";
 
@@ -60,11 +61,12 @@ export function ProgrammePage({ p }: { p: Programme }) {
       </section>
 
       {p.gallery && (
-        // Photos sit edge to edge at the same size, with hard edges and no words on them.
-        <div className="grid gap-1 sm:grid-cols-2 lg:pl-[var(--rail)]">
+        // Photos sit edge to edge at the same size, with hard edges and no words on them. A single photo runs the
+        // full width: tall on phones, a wide band on bigger screens.
+        <div className={`grid gap-1 lg:pl-[var(--rail)] ${p.gallery.length > 1 ? "sm:grid-cols-2" : ""}`}>
           {p.gallery.map((g) => (
-            <div key={g.name} className="relative aspect-[4/5] overflow-hidden bg-coal">
-              <Img name={g.name} alt={g.alt} position={g.position} sizes="(min-width: 40rem) 50vw, 100vw" />
+            <div key={g.name} className={`relative overflow-hidden bg-coal ${p.gallery!.length > 1 ? "aspect-[4/5]" : "aspect-[4/5] sm:aspect-[16/9]"}`} data-clip>
+              <Img name={g.name} alt={g.alt} position={g.position} sizes={p.gallery!.length > 1 ? "(min-width: 40rem) 50vw, 100vw" : "100vw"} />
             </div>
           ))}
         </div>
@@ -87,7 +89,12 @@ export function ProgrammePage({ p }: { p: Programme }) {
       </section>
 
       <section className="shell grid gap-12 py-24 lg:grid-cols-12 lg:py-36">
-        <div className="melt-frame relative aspect-[4/3] overflow-hidden lg:col-span-7 lg:-ml-[4vw]" data-clip>
+        {/* Phones: the photo runs edge to edge, tall if the photo is, melting into the page only at top and bottom so
+            no face is lost to the fade. Wider: an oval melt beside the words. */}
+        <div
+          className={`melt-frame relative -mx-[var(--gutter)] overflow-hidden lg:col-span-7 lg:mr-0 lg:-ml-[4vw] lg:aspect-[4/3] ${(imgRatio(p.detailImage) ?? 1.33) < 1 ? "aspect-[4/5]" : "aspect-[4/3]"}`}
+          data-clip
+        >
           <Img name={p.detailImage} alt={p.detailAlt} position={p.detailPosition} sizes="(min-width: 64rem) 62vw, 100vw" />
         </div>
         <div className="grid content-end gap-8 lg:col-span-4 lg:col-start-9">

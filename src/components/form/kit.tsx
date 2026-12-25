@@ -353,8 +353,8 @@ export function Group({
   const id = useId();
   const { err } = useField(name);
   return (
-    <fieldset className={`group ${className ?? ""}`} data-msg={msg} data-state={err ? "invalid" : undefined} aria-describedby={err || hint ? `${id}-m` : undefined}>
-      <legend className="group-legend">{legend}</legend>
+    <fieldset className={`field-group ${className ?? ""}`} data-msg={msg} data-state={err ? "invalid" : undefined} aria-describedby={err || hint ? `${id}-m` : undefined}>
+      <legend className="field-group-legend">{legend}</legend>
       {children}
       <Msg id={`${id}-m`} err={err} hint={hint} />
     </fieldset>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { AppSoon } from "@/components/AppSoon";
 import { ApplySteps } from "@/components/ApplySteps";
 import { Corner } from "@/components/Corner";
@@ -41,6 +42,9 @@ const facts = [
 ];
 
 export default function Home() {
+  // Each section below the opening sits in its own Suspense boundary. Nothing in them waits on anything (the page is
+  // static and fully prerendered), but React hydrates each boundary as a separate piece of work and lets the browser
+  // breathe in between, instead of waking the whole long page in one task that blocks taps and scrolling on a phone.
   return (
     <>
       <JsonLd data={gymJsonLd()} />
@@ -60,12 +64,16 @@ export default function Home() {
       </div>
 
       {/* What we are: the boxer emerges from the black */}
-      <section className="relative isolate overflow-hidden" aria-labelledby="manifesto-title">
-        <div className="parallax feather-left absolute inset-y-0 right-0 -z-10 w-full lg:w-[62%]">
-          <Img name="jab-studio" alt="A boxer throwing a jab, lit from the side against black" position="70% 40%" className="grade" sizes="(min-width: 64rem) 62vw, 100vw" />
+      <section className="cv-auto relative isolate overflow-hidden [contain-intrinsic-size:auto_1150px]" aria-labelledby="manifesto-title">
+        {/* Phones: the boxer first, the full width of the screen, sinking into the black under him; the words follow
+            on plain black. Wider: he stands to the right of the words. */}
+        <div className="parallax feather-bottom relative aspect-[4/3] overflow-hidden lg:hidden">
+          <Img name="jab-studio" alt="A boxer throwing a jab, lit from the side against black" position="58% 45%" className="grade" sizes="100vw" />
         </div>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/70 to-transparent lg:hidden" />
-        <div className="shell grid content-center gap-12 py-20 lg:min-h-[max(100svh,44rem)] lg:gap-14 lg:py-28">
+        <div className="parallax feather-left absolute inset-y-0 right-0 -z-10 hidden w-[62%] lg:block">
+          <Img name="jab-studio" alt="" position="70% 40%" className="grade" sizes="62vw" />
+        </div>
+        <div className="shell relative -mt-14 grid content-center gap-12 pb-20 lg:mt-0 lg:min-h-[max(100svh,44rem)] lg:gap-14 lg:py-28">
           <div className="grid max-w-2xl gap-8">
             <h2 id="manifesto-title" className="display display-xl" data-reveal suppressHydrationWarning>
               <span className="outline-type">Boxing.</span>
@@ -97,7 +105,8 @@ export default function Home() {
       </section>
 
       {/* Ways in */}
-      <section className="shell py-20 lg:py-40" aria-labelledby="ways-title">
+      <Suspense>
+      <section className="cv-auto shell py-20 lg:py-40 [contain-intrinsic-size:auto_1250px]" aria-labelledby="ways-title">
         <SectionHead
           id="ways-title"
           title="Find your way in"
@@ -105,19 +114,29 @@ export default function Home() {
         />
         <ProgrammeIndex items={waysIn} />
       </section>
+      </Suspense>
 
+      <Suspense>
       <RoomSequence />
+      </Suspense>
 
       {/* When you can train: today's classes, live. */}
+      <Suspense>
       <Schedule />
+      </Suspense>
 
       {/* Membership */}
+      <Suspense>
       <Plans />
+      </Suspense>
 
       {/* The members' app is on its way. */}
+      <Suspense>
       <AppSoon />
+      </Suspense>
 
       {/* One of ours */}
+      <Suspense>
       {fighterSpotlight.enabled && (
         <section className="cv-auto relative isolate overflow-hidden border-y border-line bg-coal [contain-intrinsic-size:auto_900px]" aria-labelledby="fighter-title">
           {/* Desktop: his name, story and record on the left; his portrait large on the right, standing on the section's
@@ -157,9 +176,13 @@ export default function Home() {
         </section>
       )}
 
+      </Suspense>
+      <Suspense>
       <Corner />
+      </Suspense>
 
       {/* Kit */}
+      <Suspense>
       <section className="cv-auto shell border-t border-line py-20 lg:py-32" aria-labelledby="kit-title">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
             <div className="grid max-w-xl gap-4">
@@ -174,8 +197,10 @@ export default function Home() {
             ))}
           </div>
       </section>
+      </Suspense>
 
       {/* Questions */}
+      <Suspense>
       <Ledger
         id="faq-title"
         title="Before you apply"
@@ -184,12 +209,14 @@ export default function Home() {
       >
         <Faq items={faqs.slice(0, 6)} />
       </Ledger>
+      </Suspense>
 
 
       {/* Apply: a bronze boxer, arms up, on black with a gold glow around him (baked into the image, see
           brand-source/originals/victory-raise-process.mjs). Desktop: the words on the left, him on the right in a frame
           cut close around his fists. Phones: him, then the words. */}
-      <section className="relative isolate overflow-hidden border-t border-line bg-black py-24 lg:py-36" aria-labelledby="apply-title">
+      <Suspense>
+      <section className="cv-auto relative isolate overflow-hidden border-t border-line bg-black py-24 lg:py-36 [contain-intrinsic-size:auto_1300px]" aria-labelledby="apply-title">
         <div className="shell">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-x-16">
           <div className="statue relative aspect-[6/5] w-full lg:order-2 lg:col-span-7 lg:-mr-[3vw]">
@@ -216,6 +243,7 @@ export default function Home() {
         </div>
         </div>
       </section>
+      </Suspense>
       </div>
     </>
   );
