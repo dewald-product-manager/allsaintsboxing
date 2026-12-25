@@ -25,8 +25,9 @@ export function tabFor(pathname: string): TabId {
   return "menu";
 }
 
-/** The first screen of each tab: no back button, the logo instead. */
-const ROOTS = new Set(["/", "/train/", "/store/", "/about/", "/contact/", "/terms/", "/privacy/"]);
+/** The first screen of each tab: no back button, the logo instead. About, Contact, Terms and Privacy are opened from
+ *  the Menu, so like any screen pushed from a menu they get a back button. */
+const ROOTS = new Set(["/", "/train/", "/store/"]);
 export const isRootScreen = (pathname: string) => ROOTS.has(pathname);
 
 /** Flows that take the whole screen, like a native app's modal: no tab bar, no Apply button in the bar. */
@@ -38,7 +39,7 @@ const TITLES: Record<string, string> = {
   "/boxing-classes-pretoria/": "Classes",
   "/kids-boxing-pretoria/": "Juniors",
   "/womens-boxing-pretoria/": "Women",
-  "/private-boxing-coaching-pretoria/": "Private coaching",
+  "/private-boxing-coaching-pretoria/": "Private",
   "/sparring/": "Sparring",
   "/membership/": "Membership",
   "/first-session/": "First session",
@@ -47,7 +48,7 @@ const TITLES: Record<string, string> = {
   "/about/": "About",
   "/contact/": "Contact",
   "/account/": "Sign in",
-  "/terms/": "Membership terms",
+  "/terms/": "Terms",
   "/privacy/": "Privacy",
   "/checkout/": "Checkout",
   "/checkout/received/": "Order placed",

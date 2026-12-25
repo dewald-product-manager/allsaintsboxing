@@ -242,15 +242,33 @@ export function SiteChrome({ trainRows }: { trainRows: MenuRow[] }) {
 
       {/* Side rail, desktop only */}
       <aside className="site-rail fixed inset-y-0 left-0 z-50 hidden w-[76px] flex-col items-center justify-between border-r border-line bg-ink pb-7 lg:flex">
-        <button
-          type="button"
-          onClick={toTop}
-          aria-label="Back to top"
-          title="Back to top"
-          className="group/star grid h-[4.5rem] w-full place-items-center text-gold"
-        >
-          <Star className="h-7 w-7 transition-transform duration-700 group-hover/star:rotate-[72deg]" />
-        </button>
+        <div className="flex w-full flex-col items-center">
+          <button
+            type="button"
+            onClick={toTop}
+            aria-label="Back to top"
+            title="Back to top"
+            className="group/star grid h-[4.5rem] w-full place-items-center text-gold"
+          >
+            <Star className="h-7 w-7 transition-transform duration-700 group-hover/star:rotate-[72deg]" />
+          </button>
+          {/* Desktop back: on every page but home, always in the same place under the star, so the logo never moves.
+              It steps back through the history when there is a page of ours behind; landed here directly, it opens the
+              page above this one. */}
+          {pathname !== "/" && (
+            <Link
+              key={pathname}
+              href={parentOf(pathname)}
+              onClick={goBack}
+              data-nav="back"
+              className="rail-back"
+              aria-label="Back"
+              title="Back"
+            >
+              <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden />
+            </Link>
+          )}
+        </div>
         <button
           type="button"
           onClick={openMenu}

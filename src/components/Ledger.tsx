@@ -19,13 +19,13 @@ type Props = {
 export function Ledger({ id, title, intro, aside, className = "", children }: Props) {
   return (
     <section className={`py-24 lg:py-36 ${className}`} aria-labelledby={id}>
-      <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-x-16">
+      <div className="shell grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-x-16">
         <div className="grid content-start gap-5 lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
           <h2 id={id} className="display display-lg" data-reveal suppressHydrationWarning>{title}</h2>
           {intro && <p className="max-w-xs text-bone/75" data-reveal suppressHydrationWarning>{intro}</p>}
           {aside && <div className="grid justify-items-start gap-3" data-reveal suppressHydrationWarning>{aside}</div>}
         </div>
-        <div className="lg:col-span-8">{children}</div>
+        <div className="min-w-0 lg:col-span-8">{children}</div>
       </div>
     </section>
   );

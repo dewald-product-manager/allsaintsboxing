@@ -22,6 +22,8 @@ export type Programme = {
   /** A second photo set beside the detail section. */
   detailImage: string;
   detailAlt: string;
+  /** CSS object-position for the detail photo. */
+  detailPosition?: string;
   summary: string;
   intro: string[];
   forWho: string[];
@@ -78,11 +80,15 @@ export const programmes: Programme[] = [
     metaDescription:
       "Junior boxing in Lynnwood, Pretoria East. Discipline, fitness and real technique for kids and teens, with parent or guardian consent. Apply online.",
     h1: "Kids and junior boxing in Pretoria East",
-    image: "juniors-hero",
-    imageAlt: "A young girl in red gloves in her stance, eyes on the camera",
-    imagePosition: "50% 25%",
+    image: "junior-vintage-gloves",
+    imageAlt: "A young boy throwing a jab with an old pair of leather gloves slung round his neck, eyes on the camera",
+    imagePosition: "50% 30%",
     indexImage: "index-juniors",
     indexAlt: "A boy in boxing gloves resting in the corner of the ring, looking out over the ropes, in black and white",
+    gallery: [
+      { name: "junior-coach-guard", alt: "A coach kneeling to show a girl in red hand wraps how to hold her guard", position: "58% 45%" },
+      { name: "junior-ring-rest", alt: "A boy with a towel round his neck sitting against the ring post after training", position: "40% 40%" },
+    ],
     detailImage: "juniors-pads",
     detailAlt: "A junior boxer hitting pads held by a coach",
     summary: "Discipline, confidence and real technique for kids and teens.",
@@ -114,9 +120,9 @@ export const programmes: Programme[] = [
     metaDescription:
       "Women's boxing in Lynnwood, Pretoria. Real technique, coached properly, in small booked classes. No gimmicks, no pink-dumbbell workouts. Apply to train.",
     h1: "Women's boxing classes in Pretoria",
-    image: "woman-dark-guard",
-    imageAlt: "A woman in black gloves holding her guard, lit from the side against black",
-    imagePosition: "50% 28%",
+    image: "woman-ring-rest",
+    imageAlt: "A woman in white gloves standing in the ring between rounds, head down, in a dark gym",
+    imagePosition: "50% 35%",
     indexImage: "index-women",
     indexAlt: "A woman with long braids and wrapped hands leaning on the ring ropes, looking into the camera",
     gallery: [
@@ -154,12 +160,14 @@ export const programmes: Programme[] = [
     metaDescription:
       "Private and small-group boxing coaching in Lynnwood, Pretoria. Packages from 4 to 16 sessions or an All Access Pass. 1-on-1 or groups of two to four.",
     h1: "Private boxing coaching in Lynnwood, Pretoria",
-    image: "private-hero",
-    imageAlt: "A coach holding a focus mitt for a boxer's jab against a brick wall",
+    image: "private-mirror-coach",
+    imageAlt: "A coach calling the shots as a woman shadowboxes in front of the gym mirror",
+    imagePosition: "100% 45%",
     indexImage: "index-private",
     indexAlt: "A boxer in blue gloves circling a red heavy bag in a warm, hazy gym",
-    detailImage: "private-detail",
-    detailAlt: "A coach wrapping a boxer's hand with black wraps",
+    detailImage: "private-headgear-spar",
+    detailAlt: "Two boxers working close in the ring, one in a green headguard and orange gloves covering up as the other leans in",
+    detailPosition: "50% 27%",
     summary: "One-on-one or groups of two to four. Packages, booked in advance.",
     intro: [
       "Private sessions are where the details get fixed: the dropped hand, the square stance, the habit you didn't know you had. A coach works on you and nothing else.",
@@ -190,8 +198,9 @@ export const programmes: Programme[] = [
     metaDescription:
       "Supervised boxing sparring in Lynnwood, Pretoria every Friday and Saturday morning. Voluntary, coach-approved, protective gear compulsory.",
     h1: "Supervised sparring in Pretoria",
-    image: "bout",
-    imageAlt: "Two boxers in red and black headgear exchanging punches under the ring lights",
+    image: "sparring-gloves-up",
+    imageAlt: "A boxer smiling as he pulls on his gloves while two others work the pads behind him in a hazy gym, in black and white",
+    imagePosition: "60% 50%",
     indexImage: "index-sparring",
     indexAlt: "Two boxers in headgear sparring under a single lamp, one landing a jab on the other's guard",
     detailImage: "sparring-detail",

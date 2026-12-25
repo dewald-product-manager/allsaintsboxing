@@ -1011,20 +1011,35 @@ dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
     .bar-account:hover { color: var(--color-gold-hi); background: rgb(255 255 255 / 0.05); box-shadow: inset 0 0 0 1px rgb(201 164 92 / 0.6); }
   }
   .bar-back { width: 2.5rem; height: 2.5rem; margin-left: -0.3rem; animation: bar-item-in 0.35s var(--ease-ios) both; }
+  /* Desktop: the rail's back button, a ringed circle under the star. */
+  .rail-back {
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: var(--color-bone);
+    box-shadow: inset 0 0 0 1px var(--color-line); transition: color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    animation: bar-item-in 0.35s var(--ease-ios) both;
+  }
+  .rail-back svg { transition: transform 0.3s var(--ease-ios); }
+  @media (hover: hover) and (pointer: fine) {
+    .rail-back:hover { color: var(--color-gold-hi); box-shadow: inset 0 0 0 1px rgb(227 196 134 / 0.6); background-color: rgb(227 196 134 / 0.06); }
+    .rail-back:hover svg { transform: translateX(-2px); }
+  }
+  .rail-back:active { transform: scale(0.94); }
+  .rail-back:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
   @keyframes bar-item-in { from { opacity: 0; transform: translateX(0.5rem); } }
 
   /* The page's title, centred, once its own heading has gone up under the bar. */
   .bar-title {
     position: absolute; left: 50%; top: 50%; margin: 0;
-    max-width: calc(100% - 2 * var(--gutter) - 11rem);
-    translate: -50% -50%;
+    /* Room either side for the widest end of the bar (Apply and the account button), so it never reaches them. */
+    max-width: calc(100% - 17.5rem);
     font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.005em; line-height: 1.25;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    opacity: 0; transform: translateY(0.4rem);
+    /* Centred with transform, not the translate property: the CSS minifier drops translate from a rule that also
+       sets transform, which left the title off centre and running into the Apply button. */
+    opacity: 0; transform: translate(-50%, calc(-50% + 0.4rem));
     transition: opacity 0.25s ease-out, transform 0.4s var(--ease-ios);
     pointer-events: none;
   }
-  .bar-title[data-shown="true"] { opacity: 1; transform: none; }
+  .bar-title[data-shown="true"] { opacity: 1; transform: translate(-50%, -50%); }
 
   /* Apply: the bar's one tinted button. On a phone it steps aside while the page's own apply button is on screen. */
   .bar-apply { min-height: 2.25rem; padding: 0 1rem; font-size: 0.9rem; transition: opacity 0.25s ease-out, transform 0.35s var(--ease-ios), background-color 0.25s; }
@@ -1215,7 +1230,7 @@ dialog:modal { overscroll-behavior: contain; }
 @keyframes page-return { from { translate: -30% 0; filter: brightness(0.6); } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
-  .tab-bar, .tab-glass, .tab-lens, .tab-cell, .tab-icon, .bar-title, .bar-apply, .bar-back { transition: none; animation: none; }
+  .tab-bar, .tab-glass, .tab-lens, .tab-cell, .tab-icon, .bar-title, .bar-apply, .bar-back, .rail-back, .rail-back svg { transition: none; animation: none; }
 }
 
 /* ---------- Touch ---------- */

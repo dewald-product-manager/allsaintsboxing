@@ -88,7 +88,7 @@ export function ProgrammePage({ p }: { p: Programme }) {
 
       <section className="shell grid gap-12 py-24 lg:grid-cols-12 lg:py-36">
         <div className="melt-frame relative aspect-[4/3] overflow-hidden lg:col-span-7 lg:-ml-[4vw]" data-clip>
-          <Img name={p.detailImage} alt={p.detailAlt} sizes="(min-width: 64rem) 62vw, 100vw" />
+          <Img name={p.detailImage} alt={p.detailAlt} position={p.detailPosition} sizes="(min-width: 64rem) 62vw, 100vw" />
         </div>
         <div className="grid content-end gap-8 lg:col-span-4 lg:col-start-9">
           <div data-reveal suppressHydrationWarning>
@@ -159,11 +159,11 @@ export function PackagesTable() {
       className="scroll-mt-20"
     >
       <div id="packages" className="-mt-2 overflow-x-auto">
-        <table className="ledger-table w-full min-w-[30rem] border-collapse text-left">
+        <table className="ledger-table w-full border-collapse text-left">
           <thead>
             <tr>
               <th scope="col">Package</th>
-              <th scope="col" className="text-right">One-on-one</th>
+              <th scope="col" className="whitespace-nowrap text-right">One-on-one</th>
               <th scope="col" className="text-right">Small group, per person</th>
             </tr>
           </thead>
