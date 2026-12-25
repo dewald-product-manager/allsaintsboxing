@@ -1,25 +1,23 @@
 import type { ReactNode } from "react";
 import {
-  PhBell,
-  PhCalendarCheckDuotone,
-  PhCalendarDots,
-  PhCalendarPlus,
-  PhCalendarPlusBold,
-  PhCalendarPlusFill,
-  PhCaretRightBold,
-  PhCheckBold,
-  PhClockDuotone,
-  PhFire,
-  PhFireFill,
-  PhHouse,
-  PhHouseFill,
-  PhMapPinDuotone,
-  PhMapPinFill,
-  PhPersonSimpleRunDuotone,
-  PhTimerFill,
-  PhUserCircle,
-  PhUserCircleFill,
-  PhXBold,
+  McBell,
+  McBook,
+  McBookFill,
+  McCalendarFill,
+  McCalendarMonth,
+  McCheck,
+  McChevronRight,
+  McClockFill,
+  McClose,
+  McFlame,
+  McFlameFill,
+  McHome,
+  McHomeFill,
+  McPinFill,
+  McRunFill,
+  McStopwatchFill,
+  McUser,
+  McUserFill,
 } from "./AppIcons";
 import { plans, site } from "@/data/site";
 import { Img } from "./Img";
@@ -35,11 +33,28 @@ function slot(i: number) {
 const plusHour = (t: string) => `${pad(Number(t.slice(0, 2)) + 1)}${t.slice(2)}`;
 
 /** The app's icon: the logo's star, solid charcoal on the logo's gold. */
+/** The app's icon, drawn as the brand's own: a hollow, bevelled gold star on charcoal under a warm spotlight. Each of
+ *  the ten bevel faces is shaded for a light from the top left, so it reads as metal at any size without a bitmap. */
+const STAR = "50.0,14.0 59.0,41.6 88.0,41.6 64.5,58.7 73.5,86.4 50.0,69.3 26.5,86.4 35.5,58.7 12.0,41.6 41.0,41.6";
+const HOLLOW = "50.0,36.4 54.0,48.6 66.7,48.6 56.4,56.1 60.3,68.2 50.0,60.7 39.7,68.2 43.6,56.1 33.3,48.6 46.0,48.6";
+const RING = `M${STAR}Z M${HOLLOW}Z`;
 function AppIcon({ size = "md" }: { size?: "sm" | "md" }) {
   return (
     <span className={`app-icon app-icon-${size}`}>
-      <svg viewBox="0 0 24 24" className="h-[58%] w-[58%]" fill="currentColor">
-        <polygon points="12,1.6 14.6,8.6 22.4,8.6 16.1,13.3 18.5,20.9 12,16.4 5.5,20.9 7.9,13.3 1.6,8.6 9.4,8.6" strokeLinejoin="round" stroke="currentColor" strokeWidth="1.2" />
+      <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
+        <path d={RING} transform="translate(0 3)" fillRule="evenodd" fill="rgb(0 0 0 / 0.55)" />
+        <polygon points="50.0,14.0 59.0,41.6 54.0,48.6 50.0,36.4" fill="rgb(182 141 78)" />
+        <polygon points="59.0,41.6 88.0,41.6 66.7,48.6 54.0,48.6" fill="rgb(244 226 174)" />
+        <polygon points="88.0,41.6 64.5,58.7 56.4,56.1 66.7,48.6" fill="rgb(150 98 30)" />
+        <polygon points="64.5,58.7 73.5,86.4 60.3,68.2 56.4,56.1" fill="rgb(182 141 78)" />
+        <polygon points="73.5,86.4 50.0,69.3 50.0,60.7 60.3,68.2" fill="rgb(177 135 72)" />
+        <polygon points="50.0,69.3 26.5,86.4 39.7,68.2 50.0,60.7" fill="rgb(150 98 30)" />
+        <polygon points="26.5,86.4 35.5,58.7 43.6,56.1 39.7,68.2" fill="rgb(241 221 169)" />
+        <polygon points="35.5,58.7 12.0,41.6 33.3,48.6 43.6,56.1" fill="rgb(177 135 72)" />
+        <polygon points="12.0,41.6 41.0,41.6 46.0,48.6 33.3,48.6" fill="rgb(244 226 174)" />
+        <polygon points="41.0,41.6 50.0,14.0 50.0,36.4 46.0,48.6" fill="rgb(241 221 169)" />
+        <polygon points={STAR} fill="none" stroke="rgb(255 238 196 / 0.45)" strokeWidth="0.8" strokeLinejoin="round" />
+        <polygon points={HOLLOW} fill="none" stroke="rgb(70 44 12 / 0.7)" strokeWidth="0.8" strokeLinejoin="round" />
       </svg>
     </span>
   );
@@ -106,10 +121,10 @@ const WEEK = [
 
 // Each tab has its outline and its filled form; the selected tab shows the filled one, as iOS tab bars do.
 const TABS = [
-  { label: "Today", Icon: PhHouse, Sel: PhHouseFill },
-  { label: "Book", Icon: PhCalendarPlus, Sel: PhCalendarPlusFill, on: true },
-  { label: "Streak", Icon: PhFire, Sel: PhFireFill },
-  { label: "You", Icon: PhUserCircle, Sel: PhUserCircleFill },
+  { label: "Today", Icon: McHome, Sel: McHomeFill },
+  { label: "Book", Icon: McBook, Sel: McBookFill, on: true },
+  { label: "Streak", Icon: McFlame, Sel: McFlameFill },
+  { label: "You", Icon: McUser, Sel: McUserFill },
 ];
 
 /**
@@ -151,8 +166,8 @@ export function AppSoon() {
                 <div className="flex items-center justify-between px-[1.05rem]">
                   <p className="text-[1.6rem] font-bold leading-none tracking-[-0.025em] text-bone">Book</p>
                   <span className="flex gap-[0.4rem]">
-                    <span className="app-round"><PhCalendarDots /></span>
-                    <span className="app-round app-round-dot"><PhBell /></span>
+                    <span className="app-round"><McCalendarMonth /></span>
+                    <span className="app-round app-round-dot"><McBell /></span>
                   </span>
                 </div>
 
@@ -163,7 +178,7 @@ export function AppSoon() {
                       <span className="app-day-d">{w.d}</span>
                       <span className="app-day-n tnum">{w.n}</span>
                       <span className="app-day-mark" data-mark={"mark" in w ? w.mark : undefined}>
-                        {"mark" in w && w.mark === "done" && <PhCheckBold />}
+                        {"mark" in w && w.mark === "done" && <McCheck />}
                       </span>
                     </span>
                   ))}
@@ -177,7 +192,7 @@ export function AppSoon() {
                   <span className="absolute inset-x-[0.85rem] bottom-[0.75rem] grid gap-[0.25rem]">
                     <span className="app-hero-title">Boxing class</span>
                     <span className="flex items-center gap-[0.25rem] text-[0.64rem] font-medium text-bone/85">
-                      <PhMapPinFill className="h-[0.7rem] w-[0.7rem] text-gold-hi" />
+                      <McPinFill className="h-[0.7rem] w-[0.7rem] text-gold-hi" />
                       {site.locality}, {site.city}
                     </span>
                   </span>
@@ -191,20 +206,20 @@ export function AppSoon() {
                   {times.map((t) => (
                     <span key={t} className="app-time" data-on={t === mine || undefined}>
                       <span className="tnum">{t}</span>
-                      {t === mine && <PhCheckBold />}
+                      {t === mine && <McCheck />}
                     </span>
                   ))}
                 </div>
 
                 <div className="app-row">
-                  <Tile><PhPersonSimpleRunDuotone /></Tile>
+                  <Tile><McRunFill /></Tile>
                   <span className="grid min-w-0 flex-1 leading-tight">
                     <span className="text-[0.74rem] font-semibold text-bone">Roadwork tonight</span>
                     <span className="tnum text-[0.64rem] text-bone/55">
                       {site.runs.time}, {km}
                     </span>
                   </span>
-                  <PhCaretRightBold className="h-[0.75rem] w-[0.75rem] text-bone/35" />
+                  <McChevronRight className="h-[0.75rem] w-[0.75rem] text-bone/35" />
                 </div>
 
                 <div className="mt-auto px-[0.85rem]">
@@ -233,7 +248,7 @@ export function AppSoon() {
                 <AppIcon size="sm" />
                 <span className="flex-1 text-[0.74rem] font-semibold text-bone/70">All Saints Boxing</span>
                 <span className="flex items-center gap-1 text-[0.74rem] font-semibold text-gold-hi">
-                  <PhTimerFill className="h-[0.85rem] w-[0.85rem]" />
+                  <McStopwatchFill className="h-[0.85rem] w-[0.85rem]" />
                   Starts in 38 min
                 </span>
               </div>
@@ -309,19 +324,19 @@ export function AppSoon() {
             <div className="app-confirm">
               <span className="app-grabber" />
               <div className="flex items-start justify-between">
-                <span className="app-tick"><PhCheckBold /></span>
-                <span className="app-round app-round-lg"><PhXBold /></span>
+                <span className="app-tick"><McCheck /></span>
+                <span className="app-round app-round-lg"><McClose /></span>
               </div>
               <p className="mt-3.5 text-[1.3rem] font-bold leading-tight tracking-[-0.02em] text-bone">You’re booked</p>
               <p className="mt-1 text-[0.82rem] text-bone/60">Boxing class, {site.locality}</p>
               <ul className="app-facts">
-                <li><Tile size="sm"><PhCalendarCheckDuotone /></Tile><span>Thursday 14 January</span></li>
-                <li><Tile size="sm"><PhClockDuotone /></Tile><span className="tnum">{mine} to {plusHour(mine)}</span></li>
-                <li><Tile size="sm"><PhMapPinDuotone /></Tile><span>{site.locality}, {site.city}</span></li>
+                <li><Tile size="sm"><McCalendarFill /></Tile><span>Thursday 14 January</span></li>
+                <li><Tile size="sm"><McClockFill /></Tile><span className="tnum">{mine} to {plusHour(mine)}</span></li>
+                <li><Tile size="sm"><McPinFill /></Tile><span>{site.locality}, {site.city}</span></li>
               </ul>
               <span className="app-cta mt-5">Done</span>
               <span className="app-cta app-cta-quiet mt-2">
-                <PhCalendarPlusBold className="h-[1.05rem] w-[1.05rem]" />
+                <McBook className="h-[1.05rem] w-[1.05rem]" />
                 Add to calendar
               </span>
             </div>
