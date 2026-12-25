@@ -54,7 +54,7 @@ const APPLY = TABS.findIndex((t) => t.id === "apply");
  * bright, and a soft dark fade rises behind the bar so busy photographs never run straight into it. The lens answers
  * the finger on touch-down, sliding to the tab being pressed before the page has even changed.
  */
-export function TabBar({ min, hidden, onExpand, onMenu }: { min: boolean; hidden: boolean; onExpand: () => void; onMenu: () => void }) {
+export function TabBar({ min, hidden, onExpand, onMenu }: { min: boolean; hidden: boolean; onExpand: () => void; onMenu: (from?: HTMLElement) => void }) {
   const pathname = usePathname();
   const active = tabFor(pathname);
   const index = Math.max(0, TABS.findIndex((t) => t.id === active));
@@ -161,10 +161,10 @@ export function TabBar({ min, hidden, onExpand, onMenu }: { min: boolean; hidden
                     className="tab-item"
                     {...pressHandlers}
                     aria-haspopup="dialog"
-                    onClick={() => {
+                    onClick={(e) => {
                       if (min && on) return onExpand();
                       haptic();
-                      onMenu();
+                      onMenu(e.currentTarget);
                     }}
                   >
                     {content}

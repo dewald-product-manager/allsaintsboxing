@@ -66,7 +66,7 @@ export function ProgrammePage({ p }: { p: Programme }) {
         <div className={`grid gap-1 lg:pl-[var(--rail)] ${p.gallery.length > 1 ? "sm:grid-cols-2" : ""}`}>
           {p.gallery.map((g) => (
             <div key={g.name} className={`relative overflow-hidden bg-coal ${p.gallery!.length > 1 ? "aspect-[4/5]" : "aspect-[4/5] sm:aspect-[16/9]"}`} data-clip>
-              <Img name={g.name} alt={g.alt} position={g.position} sizes={p.gallery!.length > 1 ? "(min-width: 40rem) 50vw, 100vw" : "100vw"} />
+              <Img zoom name={g.name} alt={g.alt} position={g.position} sizes={p.gallery!.length > 1 ? "(min-width: 40rem) 50vw, 100vw" : "100vw"} />
             </div>
           ))}
         </div>
@@ -95,7 +95,7 @@ export function ProgrammePage({ p }: { p: Programme }) {
           className={`melt-frame relative -mx-[var(--gutter)] overflow-hidden lg:col-span-7 lg:mr-0 lg:-ml-[4vw] lg:aspect-[4/3] ${(imgRatio(p.detailImage) ?? 1.33) < 1 ? "aspect-[4/5]" : "aspect-[4/3]"}`}
           data-clip
         >
-          <Img name={p.detailImage} alt={p.detailAlt} position={p.detailPosition} sizes="(min-width: 64rem) 62vw, 100vw" />
+          <Img zoom name={p.detailImage} alt={p.detailAlt} position={p.detailPosition} sizes="(min-width: 64rem) 62vw, 100vw" />
         </div>
         <div className="grid content-end gap-8 lg:col-span-4 lg:col-start-9">
           <div data-reveal suppressHydrationWarning>

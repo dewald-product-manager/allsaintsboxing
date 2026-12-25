@@ -13,6 +13,8 @@ type Props = {
   /** Fill the box with the photo's own colour while it loads (default). Off for a figure on the page's own ink, whose
    *  border already is the page: a lighter box would flash a rectangle around him until he arrives. */
   placeholder?: boolean;
+  /** Tap to see the photo whole: a button over it opens the photo viewer (PhotoViewer.tsx). */
+  zoom?: boolean;
 };
 
 /**
@@ -21,7 +23,7 @@ type Props = {
  * until it is near the screen; until it arrives the box shows the photo's own darkened colour, not a blank, and the
  * photo then fades in over that colour rather than popping in (Reveals.tsx marks the ones still on their way).
  */
-export function Img({ name, alt, sizes = "100vw", className = "", priority, position, placeholder = true }: Props) {
+export function Img({ name, alt, sizes = "100vw", className = "", priority, position, placeholder = true, zoom }: Props) {
   const avif = imgSet(name, "avif");
   // React does not preload an <img> inside <picture> by itself, so the main photo asks for its AVIF early here.
   // Browsers that can't show AVIF skip a preload whose type they don't support, so nothing loads twice.
@@ -46,6 +48,7 @@ export function Img({ name, alt, sizes = "100vw", className = "", priority, posi
           style={position ? { objectPosition: position } : undefined}
         />
       </picture>
+      {zoom && <button type="button" data-zoom className="img-zoom" aria-label={alt ? `View larger: ${alt}` : "View photo larger"} />}
     </>
   );
 }

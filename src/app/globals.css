@@ -1292,8 +1292,10 @@ dialog[open].filter-sheet { animation: rise-sheet 0.45s var(--ease-out-quint); }
   /* An open sheet is its own picture in a page change, so it can drop away while the new page arrives. */
   dialog[open]:is(.sheet, .menu, .filter-sheet) { view-transition-name: sheet; }
 }
-dialog[data-closing].sheet { animation: sheet-out-right 0.34s var(--ease-out-quint) forwards; }
-dialog[data-closing].menu { animation: fade-out 0.25s ease-out forwards; }
+@media (min-width: 64rem) {
+  dialog[data-closing].sheet { animation: sheet-out-right 0.34s var(--ease-out-quint) forwards; }
+  dialog[data-closing].menu { animation: fade-out 0.25s ease-out forwards; }
+}
 dialog[data-closing]::backdrop { animation: fade-out 0.3s ease-out forwards; }
 @keyframes sheet-down { to { transform: translateY(100%); } }
 @keyframes sheet-out-right { to { transform: translateX(100%); } }
@@ -2032,3 +2034,79 @@ button, summary, [role="button"], .btn, .chip { -webkit-user-select: none; user-
 @media (prefers-reduced-motion: reduce) {
   .pi-card a, .pi-card-photo img, .pi-dots span { transition: none; }
 }
+
+/* ---------- Photo viewer ---------- */
+/* Tap a photo (<Img zoom>) and it grows out of its place into the full screen on black (PhotoViewer.tsx). */
+.img-zoom { position: absolute; inset: 0; z-index: 3; cursor: zoom-in; -webkit-touch-callout: none; }
+.img-zoom:focus-visible { outline: 2px solid var(--color-gold-hi); outline-offset: -6px; }
+dialog.viewer {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
+  border: 0; background: transparent; overflow: hidden; cursor: zoom-out; overscroll-behavior: contain;
+}
+dialog.viewer[open] { display: grid; place-items: center; }
+dialog.viewer::backdrop { background: transparent; }
+/* The black behind the photo: fades in as it opens, and thins as a finger drags the photo down. */
+dialog.viewer::before {
+  content: ""; position: fixed; inset: 0; background: #050506;
+  opacity: calc(0.97 - var(--pull, 0) * 0.75);
+  animation: fade-in 0.32s ease-out;
+}
+.viewer-img {
+  position: relative; display: block;
+  width: min(100vw, calc(100dvh * var(--r, 1.5))); aspect-ratio: var(--r, 1.5); height: auto;
+  object-fit: cover; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  transition: translate 0.45s var(--ease-out-quint);
+}
+dialog.viewer[data-dragging] .viewer-img { transition: none; }
+.viewer-close {
+  position: fixed; z-index: 1; top: calc(env(safe-area-inset-top, 0px) + 0.75rem); right: 0.75rem;
+  width: 2.75rem; height: 2.75rem; animation: fade-in 0.4s ease-out 0.15s backwards;
+}
+dialog.viewer[data-closing] .viewer-close { opacity: 0; transition: opacity 0.15s; }
+/* The move itself: the photo travels and resizes as one picture, cropped as it is on the page at the start and whole
+   at the end. The page under it doesn't animate; closing, the black lifts off it. */
+html[data-vt^="zoom"]::view-transition-old(root), html[data-vt^="zoom"]::view-transition-new(root) { animation: none; }
+html[data-vt="zoom-out"]::view-transition-old(root) { animation: 0.32s ease-out both vt-out; z-index: 1; }
+::view-transition-group(zoom-photo) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); z-index: 70; }
+::view-transition-old(zoom-photo), ::view-transition-new(zoom-photo) { height: 100%; object-fit: cover; overflow: clip; animation-duration: 0.5s; }
+/* One picture travels, never two cross-fading: opening, the large photo (cropped as the frame was at the start);
+   closing, the large photo again, which ends cropped exactly as the frame shows it. */
+html[data-vt="zoom-in"]::view-transition-old(zoom-photo), html[data-vt="zoom-out"]::view-transition-new(zoom-photo) { animation: none; opacity: 0; }
+html[data-vt="zoom-in"]::view-transition-new(zoom-photo), html[data-vt="zoom-out"]::view-transition-old(zoom-photo) { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { dialog.viewer::before, .viewer-close { animation: none; } }
+
+/* ---------- Buy bar, docked by the tab bar ---------- */
+/* Phones, on a product page once its own button has scrolled away: a glass pill just above the tab bar with the
+   price and the button. When the tab bar tucks into its circle, the pill slides down to sit between the circle and the
+   Apply disc, the way an iOS 26 accessory goes inline with its tab bar. */
+@media (max-width: 63.99rem) {
+  .buy-dock {
+    position: fixed; z-index: 44; left: var(--tab-inset); right: var(--tab-inset); bottom: var(--dock);
+    display: flex; align-items: center; gap: 0.75rem; height: 3.5rem; padding: 0.375rem 0.375rem 0.375rem 1.15rem;
+    border-radius: 999px;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 55%), rgb(22 22 25 / 0.92);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.5), 0 18px 40px -12px rgb(0 0 0 / 0.95);
+    opacity: 0; translate: 0 1rem; scale: 0.96; visibility: hidden;
+    transition: opacity 0.25s ease-out, translate 0.5s var(--ease-ios), scale 0.5s var(--ease-ios), left 0.5s var(--ease-ios), right 0.5s var(--ease-ios), bottom 0.5s var(--ease-ios), height 0.5s var(--ease-ios), padding 0.5s var(--ease-ios), visibility 0s linear 0.5s;
+  }
+  .buy-dock[data-show="true"] {
+    opacity: 1; translate: 0 0; scale: 1; visibility: visible;
+    transition: opacity 0.25s ease-out, translate 0.55s var(--ease-ios), scale 0.55s var(--ease-ios), left 0.55s var(--ease-ios), right 0.55s var(--ease-ios), bottom 0.55s var(--ease-ios), height 0.55s var(--ease-ios), padding 0.55s var(--ease-ios), visibility 0s;
+    transition: opacity 0.25s ease-out, translate 0.6s linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1), scale 0.6s linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1), left 0.55s var(--ease-ios), right 0.55s var(--ease-ios), bottom 0.55s var(--ease-ios), height 0.55s var(--ease-ios), padding 0.55s var(--ease-ios), visibility 0s;
+  }
+  html[data-tabbar="min"] .buy-dock {
+    left: calc(var(--tab-inset) + var(--tab-h) + 0.5rem); right: calc(var(--tab-inset) + var(--tab-h) + 0.5rem);
+    bottom: var(--tab-bottom); height: var(--tab-h); padding-left: 0.9rem;
+  }
+  html[data-tabbar="min"] .buy-dock-name { display: none; }
+  html[data-tabbar="none"] .buy-dock { bottom: max(0.75rem, env(safe-area-inset-bottom, 0px)); }
+  .buy-dock-btn { min-height: 2.75rem; padding: 0 1.15rem; font-size: 0.92rem; }
+  html:has(.buy-dock[data-show="true"]) .tab-edge { height: calc(var(--dock) + 5rem); }
+  body:has(.buy-dock) { padding-bottom: calc(var(--dock) + 4rem); }
+
+  /* The menu grows out of the Menu tab (SiteChrome.tsx animates its shape); the usual rise is off while it does. */
+  dialog[open].menu[data-grow]:not([data-closing]) { animation: none; }
+}
+@media (min-width: 64rem) { .buy-dock { display: none; } }

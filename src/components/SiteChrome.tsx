@@ -205,11 +205,34 @@ export function SiteChrome({ trainRows }: { trainRows: MenuRow[] }) {
   const back = !isRootScreen(pathname);
   const title = current ? bar.title : titleFor(pathname) ?? "";
 
-  const openMenu = () => {
+  // From the tab bar on a phone, the sheet grows out of the Menu button itself (iOS 26: the control becomes the
+  // overlay): its shape opens from the button's pill to the full sheet, and the rows rise in just behind.
+  const openMenu = (from?: HTMLElement) => {
     const d = menuRef.current;
     if (!d || d.open) return;
+    const grow =
+      !!from &&
+      typeof d.animate === "function" &&
+      window.matchMedia("(max-width: 63.99rem)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (grow) d.dataset.grow = "";
     d.showModal();
     menuHistory.push();
+    if (!grow || !from) return;
+    const b = from.getBoundingClientRect();
+    const r = d.getBoundingClientRect();
+    const start = `inset(${b.top - r.top}px ${r.right - b.right}px ${r.bottom - b.bottom}px ${b.left - r.left}px round ${b.height / 2}px)`;
+    const shape = d.animate(
+      [{ clipPath: start, opacity: 0.5 }, { clipPath: "inset(0px 0px 0px 0px round 28px 28px 0px 0px)", opacity: 1 }],
+      { duration: 480, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+    );
+    d.querySelector(".menu-phone")?.animate(
+      [{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 0" }],
+      { duration: 380, delay: 110, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
+    );
+    // The grown look stays until the sheet closes (taking it off sooner would restart the usual rise).
+    d.addEventListener("close", () => delete d.dataset.grow, { once: true });
+    shape.finished.catch(() => {});
   };
   // Closing by hand takes back the menu's history step; the Back that follows plays the exit.
   const dismissMenu = useCallback(() => {
@@ -283,7 +306,7 @@ export function SiteChrome({ trainRows }: { trainRows: MenuRow[] }) {
         </div>
         <button
           type="button"
-          onClick={openMenu}
+          onClick={() => openMenu()}
           className="group flex flex-col items-center gap-4 text-bone"
           aria-haspopup="dialog"
         >
@@ -458,7 +481,7 @@ export function SiteChrome({ trainRows }: { trainRows: MenuRow[] }) {
         </div>
 
         {/* Phones */}
-        <div className="flex h-full flex-col lg:hidden">
+        <div className="menu-phone flex h-full flex-col lg:hidden">
           <div data-sheet-handle className="sheet-head">
             <span className="sheet-grabber" aria-hidden />
             <h2 className="text-[1.35rem] font-bold leading-none">Menu</h2>

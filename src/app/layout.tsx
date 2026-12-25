@@ -3,6 +3,7 @@ import { Archivo } from "next/font/google";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
 import { NavEvents } from "@/components/NavEvents";
+import { PhotoViewer } from "@/components/PhotoViewer";
 import { Reveals } from "@/components/Reveals";
 import { SiteChrome } from "@/components/SiteChrome";
 import { CursorFX } from "@/components/CursorFX";
@@ -91,6 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Reveals />
           <SmoothScroll />
           <NavEvents />
+          <PhotoViewer />
           <CursorFX />
         </CartProvider>
       </body>

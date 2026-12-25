@@ -13,8 +13,8 @@ import { zar } from "@/lib/format";
  * Until one is chosen the button says what is missing, and pressing it points at the choice instead of failing.
  * A colour or a flavour starts on the first one, which is a fair default.
  *
- * On a phone a slim bar with the same button stays at the foot of the screen whenever the main button is out of
- * view, so adding to the cart is always one thumb away.
+ * On a phone a glass pill with the same button docks just above the tab bar whenever the main button is out of view
+ * (and slides in beside the tab bar's circle when that tucks away), so adding to the cart is always one thumb away.
  */
 export function AddToCart({ product }: { product: Product }) {
   const { add } = useCart();
@@ -34,7 +34,7 @@ export function AddToCart({ product }: { product: Product }) {
     const el = button.current;
     if (!el) return;
     // The foot of the screen, where the bar itself sits, doesn't count: a button peeking in there can't be pressed.
-    const io = new IntersectionObserver(([e]) => setInView(e.intersectionRatio > 0.6), { rootMargin: "0px 0px -84px 0px", threshold: [0, 0.6, 1] });
+    const io = new IntersectionObserver(([e]) => setInView(e.intersectionRatio > 0.6), { rootMargin: "0px 0px -160px 0px", threshold: [0, 0.6, 1] });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -99,26 +99,18 @@ export function AddToCart({ product }: { product: Product }) {
         {needs ? `Choose a ${label}` : "Add to cart"} <span aria-hidden>·</span> <span className="tnum">{zar(product.price)}</span>
       </button>
 
-      {/* Phones: the same button at the foot of the screen whenever the main one is out of view. */}
-      <div
-        className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-coal/[0.97] px-[var(--gutter)] pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 transition-transform duration-300 ease-out lg:hidden ${
-          inView ? "translate-y-full" : "translate-y-0"
-        }`}
-        aria-hidden={inView}
-        inert={inView}
-      >
-        <div className="flex items-center gap-4">
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold leading-tight">{product.name}</p>
-            <p className="small tnum truncate text-mute">
-              {chosen ? `${chosen.label} · ` : ""}
-              {zar(product.price)}
-            </p>
-          </div>
-          <button type="button" className="btn btn-primary shrink-0" onClick={onAdd}>
-            {needs ? `Choose ${label}` : "Add to cart"}
-          </button>
+      {/* Phones: the same button, docked by the tab bar, whenever the main one is out of view. */}
+      <div className="buy-dock" data-show={!inView} aria-hidden={inView} inert={inView}>
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="buy-dock-name truncate text-[0.9rem] font-semibold">{product.name}</p>
+          <p className="tnum truncate text-[0.85rem] text-bone/70">
+            {chosen ? `${chosen.label} · ` : ""}
+            {zar(product.price)}
+          </p>
         </div>
+        <button type="button" className="btn btn-primary buy-dock-btn shrink-0" onClick={onAdd}>
+          {needs ? `Choose ${label}` : "Add to cart"}
+        </button>
       </div>
     </div>
   );
