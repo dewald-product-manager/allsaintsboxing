@@ -9,11 +9,9 @@ This guide covers the images the store still needs, how to make them in ChatGPT,
 
 Until each file exists, the site shows a placeholder in its place: a collage, a drawn figure or a drawn garment. You can add the files one at a time, in any order.
 
----
-
 ## How the apparel mockups work
 
-The site does not use one photo for each design. It uses **one photograph for each garment and colour** (for example "tee, black") and lays the design on its print area in the browser. That is why:
+The site does not use one photo for each design. It uses one photograph for each garment and colour (for example "tee, black") and lays the design on its print area in the browser. That is why:
 
 - swiping changes the design while the person, the shirt and the background stay exactly still;
 - switching from tee to hoodie only changes the photograph;
@@ -21,9 +19,7 @@ The site does not use one photo for each design. It uses **one photograph for ea
 
 The artwork in the Master Collection stays the source for printing. The site uses trimmed web copies made by `scripts/import-apparel.mjs`. Never hand those web copies to a printer.
 
-**Every garment carries the All Saints mark.** The site places the official mark (`public/brand/logo-mark.svg`) on the sleeve of tees and hoodies and on the leg of shorts. Leave it out of the photographs: an AI copy of a logo is never exact.
-
----
+Every garment carries the All Saints mark. The site places the official mark (`public/brand/logo-mark.svg`) on the sleeve of tees and hoodies and on the leg of shorts. Leave it out of the photographs: an AI copy of a logo is never exact.
 
 ## The look
 
@@ -55,27 +51,23 @@ The store uses the site's house look (see `docs/image-prompts.md`): dark, spotli
 3. Ask for the shape and size given. If ChatGPT can't make that size, ask for the largest it can, in the same shape.
 4. After the first image you like, keep using that chat and say "Same lighting, same ground, same camera" for the rest.
 
----
-
 ## 1. Store hero
 
 | File | Shape | Size | Where |
 |---|---|---|---|
 | `store-hero.jpg` | 16:9 | 3840 × 2160 | The top of `/store/` |
 
-The page title and the search sit over the **left 40%**, so keep that side dark and empty. The composition sits in the right 60%. On phones the image is cropped to the centre-right, so keep the main subject between 50% and 85% across.
+The page title and the search sit over the left 40%, so keep that side dark and empty. The composition sits in the right 60%. On phones the image is cropped to the centre-right, so keep the main subject between 50% and 85% across.
 
-**Attach:** the gloves photo, the whey tub photo, a screenshot of a tee mockup from the site, and the gold logo (`brand-source/all-saints-boxing-clean.png`) as a colour reference only.
+Attach the gloves photo, the whey tub photo, a screenshot of a tee mockup from the site, and the gold logo (`brand-source/all-saints-boxing-clean.png`) as a colour reference only.
 
 > A striking still-life composition for a boxing store: a pair of red leather boxing gloves hanging by their laces from above, a folded black heavyweight tee with a bold graphic print, a bone-coloured hoodie draped over a low black plinth, a rolled pair of red hand wraps, a black mouthguard case and a matte black supplement tub. Arranged as one sculptural group on stepped black plinths of different heights, like a luxury fashion window display. The group sits in the right 60% of the frame; the left 40% falls to plain deep charcoal, empty. A single beam of light from high above catches the gloves and the tee print, with a faint red glow on the back wall behind the group. Clean, premium, confident. 16:9, 3840 × 2160 px.
 
 Then paste the studio block.
 
----
-
 ## 2. Banners
 
-Banners sit at the top of each section, with the name and a link over the **left third**. Keep that side dark. Shape 16:9 at 3200 × 1800. On phones they are cropped to 4:3 around the centre, so keep the subject in the middle 70%.
+Banners sit at the top of each section, with the name and a link over the left third. Keep that side dark. Shape 16:9 at 3200 × 1800. On phones they are cropped to 4:3 around the centre, so keep the subject in the middle 70%.
 
 ### Theme banners
 
@@ -90,7 +82,7 @@ Then paste the studio block. For the apparel banner, attach two or three designs
 
 ### Range banners
 
-Each range banner shows the range's own world, so it reads before you see a design. **Attach three designs from that range** as style references.
+Each range banner shows the range's own world, so it reads before you see a design. Attach three designs from that range as style references.
 
 | File | Range | Art direction | Prompt |
 |---|---|---|---|
@@ -104,9 +96,7 @@ Each range banner shows the range's own world, so it reads before you see a desi
 
 Then paste the studio block. Keep the generated people as anonymous models.
 
-**Immortal Rounds:** only IR-08 "The Will to Rise" is on the site. The other 13 designs show real boxers' likenesses, quotations or the Rocky films. They stay on hold until the rights are cleared (see the Master Collection's printing guide). Don't use them in banners.
-
----
+Only one Immortal Rounds design, IR-08 "The Will to Rise", is on the site. The other 13 designs show real boxers' likenesses, quotations or the Rocky films. They stay on hold until the rights are cleared (see the Master Collection's printing guide). Don't use them in banners.
 
 ## 3. Gear figure
 
@@ -122,7 +112,9 @@ Then paste the studio block.
 
 After it's on the site, the tap areas need moving onto the real photo. They're listed as percentages in `src/data/store.ts` (`gearSpots`). Send the photo and I'll measure them, or open the photo in any editor and read off where the head, mouth, each glove, the wrists and the groin sit, as a percentage of the width and height.
 
-**On the site now.** The gym's own studio image of a model in full kit (supplied 24 December 2026). It shows every piece the points link to.
+### On the site now
+
+The gym's own studio image of a model in full kit (supplied 24 December 2026). It shows every piece the points link to.
 
 - Original: `brand-source/originals/gear-figure-source.jpg` (5440 × 4096). The steps that made the site's version are in `brand-source/originals/gear-figure-process.mjs`.
 - Processing: a 3:4 window centred on the figure, with room added above his head (his hair fades in where the original's top edge was). His thighs fade into the page's ink below the gloves, and the blacks are lifted to the page's ink (#0a0a0b), so no rectangle shows around him. The result is `brand-source/photos/gear-figure.jpg` (1800 × 2400).
@@ -130,11 +122,9 @@ After it's on the site, the tap areas need moving onto the real photo. They're l
 - He is a model, not a member or coach, and the site doesn't present him as one.
 - The stock photo it replaced (Unsplash `sszNzx2Zik0` by Uyannah Nicholas), as it was processed for the site, is kept at `brand-source/replaced/gear-figure-unsplash.jpg`.
 
----
-
 ## 4. Garment photographs
 
-These matter most. Every design on the site appears on these photographs, so **all of them must show the same model, the same pose, the same light and the same background.** The only thing that changes is the garment.
+Every design on the site appears on these photographs, so all eight must show the same model, pose, light and background. Only the garment changes.
 
 | File | Garment | Framing |
 |---|---|---|
@@ -145,7 +135,7 @@ These matter most. Every design on the site appears on these photographs, so **a
 
 Shape 4:5, 2400 × 3000 px. Black is a soft black (#1C1C1F); bone is a warm off-white (#E4DDCF).
 
-**What the print needs:** the area where the design goes must be **blank, flat, front-on and evenly lit**. On tees and hoodies that's the centre of the chest; on caps the front panel; on shorts the left leg. No logos, no seams, no folds and no hands crossing it. Shadows from the light can fall across it; that's what makes the print look real.
+The area where the design goes must be blank, flat, front-on and evenly lit. On tees and hoodies that's the centre of the chest; on caps the front panel; on shorts the left leg. No logos, no seams, no folds and no hands crossing it. Shadows from the light can fall across it; that's what makes the print look real.
 
 ### Step 1. The master shot
 
@@ -168,7 +158,7 @@ Swap the part in brackets for each garment:
 - For caps, ask for a new framing of the same model: `Show the same model from the chest up, wearing a plain black six-panel cotton twill cap with a curved peak, facing straight forward. Keep the face, light and background the same. No logo on the cap.`
 - For shorts: `Show the same model from the waist to the knees, wearing plain black boxing shorts with a wide elastic waistband, the left leg smooth and flat facing the camera. Bare legs, same light and background. No logo.`
 
-If an edit changes the face, the light or the background, regenerate it. Consistency is the point.
+If an edit changes the face, the light or the background, regenerate it.
 
 ### Step 3. Put them on the site
 
@@ -177,8 +167,6 @@ If an edit changes the face, the light or the background, regenerate it. Consist
 3. Each garment's print area and mark position are set in `src/data/apparel.ts` (`print` and `mark`, as percentages of the photo's width and height). Measure where the chest panel sits on the new photos and update them, or send the photos and I'll do it.
 
 Later garments (jackets, track trousers) follow the same steps. Add them to `garments` in `src/data/apparel.ts` with their own print area.
-
----
 
 ## Adding the other images
 
