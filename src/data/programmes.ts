@@ -52,7 +52,7 @@ export const programmes: Programme[] = [
     detailAlt: "A woman in white gloves holding her guard against a red wall, sweat in her hair, the shadow of a fist on the wall beside her",
     summary: "Hourly classes from 04:30. Technique first, every round coached.",
     intro: [
-      "All Saints is a boxing gym. Not a boxing-themed workout, not a circuit class with gloves on. We teach the sport: stance, footwork, defence, the jab and everything built on it.",
+      "All Saints is a boxing gym, not a circuit class with gloves on. We teach the sport: stance, footwork, defence, the jab and everything built on it.",
       "Classes run every hour from 04:30 until 20:30, seven days a week. Every class is booked and the numbers are capped, so the coach on the floor can see every member and correct every rep.",
     ],
     forWho: [
@@ -93,7 +93,7 @@ export const programmes: Programme[] = [
     detailPosition: "55% 40%",
     summary: "Discipline, confidence and real technique for kids and teens.",
     intro: [
-      "Boxing gives young people something few sports do: a clear standard, a coach who holds them to it, and a quiet confidence that comes from earning every step.",
+      "Boxing gives young people a clear standard and a coach who holds them to it. The confidence comes from earning each step.",
       "Juniors learn the same fundamentals as our adults, coached at their level. Under-18s join with a parent or guardian's written consent, which is part of the online application.",
     ],
     forWho: [
@@ -118,7 +118,7 @@ export const programmes: Programme[] = [
     display: "Women",
     metaTitle: "Women's Boxing Classes Pretoria",
     metaDescription:
-      "Women's boxing in Lynnwood, Pretoria. Real technique, coached properly, in small booked classes. No gimmicks, no pink-dumbbell workouts. Apply to train.",
+      "Women's boxing in Lynnwood, Pretoria. Real technique, coached properly, in small booked classes. No pink-dumbbell workouts. Apply to train.",
     h1: "Women's boxing classes in Pretoria",
     image: "woman-ring-rest",
     imageAlt: "A woman in white gloves standing in the ring between rounds, head down, in a dark gym",
@@ -139,7 +139,7 @@ export const programmes: Programme[] = [
     ],
     forWho: [
       "Women who want real technique, not a dance class with gloves",
-      "Anyone who wants to feel strong, sharp and capable",
+      "Anyone who wants to get stronger and sharper",
       "Women working towards sparring or competition",
     ],
     session: [
@@ -209,7 +209,7 @@ export const programmes: Programme[] = [
     detailPosition: "50% 27%",
     summary: "Fridays all day and Saturday mornings. Coach-approved, always supervised.",
     intro: [
-      "Sparring is where boxing becomes real. At All Saints it is earned, not handed out: a coach decides when you're ready, and a coach is watching every round.",
+      "At All Saints a coach decides when you're ready to spar, and a coach watches every round.",
       "Sessions run on Fridays throughout the day and on Saturday mornings. Sparring is always voluntary, and full protective gear is compulsory.",
     ],
     forWho: [

@@ -9,12 +9,10 @@ Two rules apply to every image:
 
 Some places must show real people or the real gym. Never generate those (see "Real photos only").
 
----
-
 ## How to add an image
 
-1. Generate the image in the shape given. The long edge must be at least **2800 px**, and 4000 px or more is better.
-2. Save it as a JPG or PNG with the **exact file name** in the table, for example `index-classes.jpg`.
+1. Generate the image in the shape given. The long edge must be at least 2800 px, and 4000 px or more is better.
+2. Save it as a JPG or PNG with the exact file name in the table, for example `index-classes.jpg`.
 3. Put the new originals in one folder and run `npm run images -- <folder>`. The script writes AVIF and WebP files at up to five widths (480, 900, 1400, 2000 and 2800 px) into `public/images/` and records them in `src/data/images.json`. For `sil-red-*` files it also makes the cut-out version that the home hero needs. Every build re-checks this, so a photo is never shown larger or heavier than the screen needs.
 4. Copy the originals into `brand-source/photos/`. The script never enlarges an image, so a sharper version can't be recovered later.
 5. Before you publish, check that the set looks like one shoot. Run `node scripts/contact-sheet.mjs public/images sheet.png` and look at `sheet.png`. If one image is brighter, warmer or more colourful than the rest, regenerate it.
@@ -29,8 +27,6 @@ Some places must show real people or the real gym. Never generate those (see "Re
 | **Real** | It must be a real photo. Don't generate it. |
 | **Done** | The new image is on the site. |
 | **Done, low-res** | The new image is on the site, but it's below 2800 px. Generate it again at full size, then re-run the steps above. |
-
----
 
 ## The look
 
@@ -76,8 +72,6 @@ Leave these out of every image:
 - **Never present a generated person as a real member, coach or fighter.** Don't use one for a coach portrait, the fighter section, reviews or the About story.
 - **Juniors:** plain clothing, a safe distance from any contact, joyful but focused.
 
----
-
 ## Repeats on the site today
 
 All of these are fixed except the closing bands, which still use `sil-red-guard`.
@@ -92,8 +86,6 @@ All of these are fixed except the closing bands, which still use `sil-red-guard`
 | `real-class` | The home "room" section and the Classes detail | `classes-detail` |
 | `real-sparring` | The home "room" section and the Sparring detail | `sparring-detail` |
 | `juniors-guard`, `gloves-yellow`, `glove-yellow-blur` | Lifestyle photos used as product photos | Studio product photos |
-
----
 
 ## Site images, page by page
 
@@ -183,7 +175,7 @@ Each programme page has:
 
 ### Closing bands ("Show up. Every time.")
 
-Not generated yet. Every inner page ends with this band, and all of them show `sil-red-guard` today. Each page gets its own red silhouette in look A, so the series reads as one set without any image repeating. The site flips each image and places it on the right, so the figure must **face right** in the original.
+Not generated yet. Every inner page ends with this band, and all of them show `sil-red-guard` today. Each page gets its own red silhouette in look A, so the series reads as one set without any image repeating. The site flips each image and places it on the right, so the figure must face right in the original.
 
 | Page | File | Pose |
 |---|---|---|
@@ -198,11 +190,9 @@ Not generated yet. Every inner page ends with this band, and all of them show `s
 
 **Prompt for every band** (A): `[pose from the table]`, waist-up to knee-up, placed slightly left of centre with empty red space in front. 3:2, 4200 × 2800 px.
 
----
-
 ## Product images
 
-Every product photo must look like it came from **the same shoot**: one set, one light and one camera angle for the whole range. The shop shows each one in a 4:5 card.
+Every product photo must look like it came from the same shoot: one set, one light and one camera angle for the whole range. The shop shows each one in a 4:5 card.
 
 ### Studio block (paste after every product prompt, instead of the house block)
 
@@ -253,8 +243,6 @@ The site currently shows the old photo where the table lists one. If there's no 
 
 **Optional detail shot.** You can add a close-up for each product page in the same set, such as the stitching, the inside of a glove or the fabric texture. Name it `product-<slug>-detail`. Product photos wire themselves in: once `product-<slug>` is processed it replaces the current photo everywhere in the shop. Add `product-<slug>-2`, `-3` or `-4` for more angles: the product page shows them all, and the shop grid fades to the second one on hover.
 
----
-
 ## Real photos only
 
 Never generate these:
@@ -279,8 +267,6 @@ Never generate these:
 - A coach wrapping a member's hands
 - The 18:00 run leaving the gym
 - The gym door and its sign
-
----
 
 ## Images no longer used
 
