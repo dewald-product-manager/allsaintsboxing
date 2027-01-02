@@ -1,19 +1,15 @@
-import type { Metadata } from "next";
+import { designCover, pageMeta } from "@/lib/metadata";
 import { SimilarProducts } from "@/components/store/SimilarProducts";
 import { StoreBar } from "@/components/store/StoreBar";
 import { StoreFilters } from "@/components/store/StoreFilters";
 import { ThemeBanner } from "@/components/store/ThemeBanner";
-import { liveRanges, rangePath } from "@/data/apparel";
+import { designs, liveRanges, rangePath } from "@/data/apparel";
 import { categoryBySlug } from "@/data/products";
 import { designItemsIn, itemsIn, optionsFor, quickApparel, storeBar, wallOf } from "@/data/store";
 
 const c = categoryBySlug("apparel")!;
 
-export const metadata: Metadata = {
-  title: { absolute: `${c.metaTitle} | All Saints Store` },
-  description: c.metaDescription,
-  alternates: { canonical: "/store/apparel/" },
-};
+export const metadata = pageMeta("/store/apparel/", c.metaTitle, c.metaDescription, designCover(designs[0]));
 
 /**
  * Apparel: its banner (the first range's posters), then every design to filter by garment and fit. Once more than one

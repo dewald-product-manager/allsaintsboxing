@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta, photo } from "@/lib/metadata";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ApplicationForm } from "@/components/ApplicationForm";
@@ -6,12 +6,12 @@ import { ApplySteps } from "@/components/ApplySteps";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { site } from "@/data/site";
 
-export const metadata: Metadata = {
-  title: "Apply to train",
-  description:
-    "Apply for membership at All Saints Boxing in Lynnwood, Pretoria. A coach reads every application and contacts you to arrange your first session.",
-  alternates: { canonical: "/apply/" },
-};
+export const metadata = pageMeta(
+  "/apply/",
+  "Apply for Boxing Membership in Lynnwood",
+  "Apply to train at All Saints Boxing Academy in Pretoria. Choose a membership plan and tell us about your training. A coach will contact you about your first class.",
+  photo("real-class", "A training session at All Saints Boxing Academy"),
+);
 
 export default function ApplyPage() {
   return (
@@ -23,7 +23,7 @@ export default function ApplyPage() {
           <h1 className="display display-xl">
             <span className="line"><span>Apply to train</span></span>
           </h1>
-          <p className="lede fade-late max-w-sm text-bone/85">We keep membership small so the coaching stays personal. Tell us who you are.</p>
+          <p className="lede fade-late max-w-sm text-bone/85">Allow about ten minutes. You can review your answers before sending. There’s no payment when you apply.</p>
           <ApplySteps stack className="fade-late" />
           <p className="small fade-late max-w-sm text-mute">
             Questions first? {site.phone ? `Call or WhatsApp ${site.phone}, or ` : ""}<Link href="/contact/" className="link text-bone">contact the academy</Link>.

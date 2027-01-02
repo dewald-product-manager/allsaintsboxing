@@ -18,6 +18,7 @@ import { Star } from "./Star";
 import { TabBar } from "./TabBar";
 
 const menuLinks = [
+  { href: "/train/#schedule", label: "Class times" },
   { href: "/boxing-classes-pretoria/", label: "Classes" },
   { href: "/kids-boxing-pretoria/", label: "Juniors" },
   { href: "/womens-boxing-pretoria/", label: "Women" },

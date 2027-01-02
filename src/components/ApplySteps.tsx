@@ -5,10 +5,10 @@ const coachNames = site.coaches.map((c) => c.name).join(" or ");
 // Every step is taken from the application form and the membership agreement. Add the reply time
 // and the cost of the first session here once the academy confirms them.
 export const applySteps = [
-  { t: "Apply online", b: "Your details, a short health check, and the membership agreement, indemnity and code of conduct. About ten minutes." },
-  { t: "A coach reads it", b: `${coachNames} reads every application personally and gets in touch with you.` },
-  { t: "Your first session", b: "You and the coach arrange your first class. Book it, arrive on time, and train." },
-  { t: "Then you commit", b: "Nothing is charged until you're accepted. After that it's monthly, in advance, by debit order, EFT or cash." },
+  { t: "Apply online", b: "Choose a plan, tell us about your training and health, then read and sign the membership documents." },
+  { t: "Hear from a coach", b: `${coachNames} reviews your application and contacts you directly.` },
+  { t: "Book your first class", b: "Agree on a time with your coach. Bring a towel, clean training clothes and closed shoes." },
+  { t: "Membership fees", b: "Nothing is charged until you're accepted. After that it's monthly, in advance, by debit order, EFT or cash." },
 ];
 
 /** How joining works, in four plain steps: a row of four, or with stack a ruled column (beside the form on Apply). */

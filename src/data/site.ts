@@ -61,9 +61,9 @@ export type Plan = {
 };
 
 export const plans: Plan[] = [
-  { id: "basic", name: "Basic", price: 650, perWeek: 2, line: "Enough to learn the fundamentals and keep them." },
-  { id: "intermediate", name: "Intermediate", price: 850, perWeek: 3, line: "Where the skills start to stick." },
-  { id: "advanced", name: "Advanced", price: 1250, perWeek: 4, line: "For people who want rounds in their legs." },
+  { id: "basic", name: "Basic", price: 650, perWeek: 2, line: "Build a routine with time to practise between sessions." },
+  { id: "intermediate", name: "Intermediate", price: 850, perWeek: 3, line: "Practise the same skill across more rounds each week." },
+  { id: "advanced", name: "Advanced", price: 1250, perWeek: 4, line: "Make boxing the main part of your training week." },
 ];
 
 export type Package = { id: string; name: string; solo: number; group: number };
@@ -87,7 +87,7 @@ export const terms = {
 export const faqs: { q: string; a: string }[] = [
   {
     q: "Do I need boxing experience to apply?",
-    a: "No. We ask about your training history so the coaches can place you properly. What we look for is commitment, not a record.",
+    a: "No. Your coach starts with your stance, guard and footwork. Tell us about any training you’ve done so we know where to begin.",
   },
   {
     q: "What does membership cost?",

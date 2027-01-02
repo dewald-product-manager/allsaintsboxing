@@ -43,12 +43,11 @@ export function StoreHero({ children }: { children?: React.ReactNode }) {
         </h1>
         <div className="fade-late grid justify-items-start gap-5 lg:pb-[0.35rem]">
           <p className="text-bone/80 lg:text-[1.05rem]">
-            Gloves, guards and nutrition chosen by the coaches. And round one of All Saints apparel: Corner Culture, fifteen
-            designs for men and women. More rounds to come.
+            Find gloves for bag work, wraps for class and guards for sparring. Explore Corner Culture, our first collection of boxing apparel.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/store/apparel/" className="btn btn-primary">
-              See Corner Culture
+              Shop apparel
             </Link>
             <Link href="/store/gear/" className="btn btn-line">
               Shop gear

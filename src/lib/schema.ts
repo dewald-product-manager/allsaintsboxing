@@ -4,7 +4,8 @@ import { packages, plans, site } from "@/data/site";
 import { programmes } from "@/data/programmes";
 import { categoryBySlug, productPath, shipping, type Product } from "@/data/products";
 import { imgSrc } from "@/lib/img";
-import { productShots } from "@/lib/product-shots";
+import { productCover } from "@/lib/metadata";
+import { fmt, LAST } from "@/lib/hours";
 import { BASE } from "@/lib/base";
 
 const abs = (path: string) => (/^https?:/.test(path) ? path : new URL(path.startsWith(BASE + "/") ? path : BASE + path, site.url).toString());
@@ -18,8 +19,10 @@ export function gymJsonLd() {
     name: site.name,
     alternateName: site.shortName,
     url: abs("/"),
+    logo: abs("/brand/logo-full-720.webp"),
+    ...(site.maps && { hasMap: site.maps }),
     image: [abs(imgSrc("hero-ring")), abs(imgSrc("real-ring")), abs(imgSrc("real-class"))],
-    description: "A pure boxing gym in Lynnwood, Pretoria East, with coached classes hourly from 04:30 to 20:30 every day.",
+    description: `Boxing gym in ${site.locality}, ${site.city} East. Coached classes start hourly from ${site.hours.open} to ${fmt(LAST)} every day.`,
     ...(site.tel && { telephone: site.tel }),
     ...(site.email && { email: site.email }),
     address: {
@@ -38,7 +41,7 @@ export function gymJsonLd() {
         closes: site.hours.close,
       },
     ],
-    priceRange: "R650–R1250 per month",
+    priceRange: `R${Math.min(...plans.map((p) => p.price))}–R${Math.max(...plans.map((p) => p.price))} per month`,
     currenciesAccepted: "ZAR",
     paymentAccepted: "Debit order, EFT, Cash",
     areaServed: site.areasServed.map((name) => ({ "@type": "Place", name: `${name}, Pretoria` })),
@@ -62,7 +65,10 @@ export function serviceJsonLd(slug: string) {
   const p = programmes.find((x) => x.slug === slug)!;
   const offers =
     slug === "private"
-      ? packages.map((k) => ({ "@type": "Offer", name: `${k.name}, one-on-one`, price: k.solo, priceCurrency: "ZAR" }))
+      ? packages.flatMap((k) => [
+          { "@type": "Offer", name: `${k.name}, one-to-one`, price: k.solo, priceCurrency: "ZAR", url: abs(p.path + "#packages") },
+          { "@type": "Offer", name: `${k.name}, small group per person`, price: k.group, priceCurrency: "ZAR", url: abs(p.path + "#packages") },
+        ])
       : plans.map((k) => ({ "@type": "Offer", name: `${k.name} membership`, price: k.price, priceCurrency: "ZAR" }));
   return {
     "@context": "https://schema.org",
@@ -78,23 +84,26 @@ export function serviceJsonLd(slug: string) {
 }
 
 export function productJsonLd(product: Product) {
+  const cover = productCover(product);
+  const url = abs(productPath(product));
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     sku: product.slug,
-    description: product.description.join(" "),
+    url,
+    description: product.mock ? `${product.name} from the ${product.short} boxing apparel collection. Choose your fit, cut, colour and size.` : product.description.join(" "),
     category: categoryBySlug(product.category)?.name,
-    ...(productShots(product)[0] && { image: [abs(imgSrc(productShots(product)[0].name))] }),
-    brand: { "@type": "Brand", name: site.shortName }, // TODO: set the real brand per product
+    ...(cover && { image: [abs(cover.url)] }),
+    ...(product.mock && { brand: { "@type": "Brand", name: site.shortName } }),
     offers: {
       "@type": "Offer",
-      url: abs(productPath(product)),
+      url,
       price: product.price,
       priceCurrency: "ZAR",
-      availability: "https://schema.org/InStock",
+      // No inventory feed is connected. Only publish availability when the shop can verify it.
       itemCondition: "https://schema.org/NewCondition",
-      seller: { "@id": GYM_ID },
+      seller: { "@type": "ExerciseGym", "@id": GYM_ID, name: site.name, url: abs("/") },
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingRate: { "@type": "MonetaryAmount", value: shipping.courier.price, currency: "ZAR" },

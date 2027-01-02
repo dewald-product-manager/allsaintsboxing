@@ -3,9 +3,11 @@
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useRef, useState } from "react";
+import { lookParams } from "@/data/apparel";
+import { matchesSearch, normaliseSearch, searchedLook } from "@/lib/store-search";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-export type Hit = { name: string; href: string; sub: string; words: string };
+export type Hit = { name: string; href: string; design: boolean; sub: string; words: string };
 
 /**
  * The bar at the top of the store, as on the big shops: search first (suggestions as you type, Enter shows every
@@ -19,39 +21,50 @@ export function StoreBar({ hits, themes, active, pinned = true }: { hits: Hit[];
   const list = useId();
   const input = useRef<HTMLInputElement>(null);
 
+  const query = q.trim();
+  const allHref = `/store/all/${query ? `?q=${encodeURIComponent(query)}` : ""}`;
   const found = useMemo(() => {
-    const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return [];
-    return hits.filter((h) => words.every((w) => h.words.includes(w))).slice(0, 7);
-  }, [q, hits]);
+    if (!query) return [];
+    const look = lookParams(searchedLook(query));
+    const exact = normaliseSearch(query);
+    const rank = (h: Hit) => normaliseSearch(h.name).startsWith(exact) ? 0 : 1;
+    return hits.filter((h) => matchesSearch(h.words, query))
+      .sort((a, b) => rank(a) - rank(b))
+      .map((h) => h.design ? { ...h, href: h.href + look } : h);
+  }, [query, hits]);
+  const choices = found.slice(0, 5);
+  const expanded = open && query.length > 0 && found.length > 0;
 
-  const go = (href: string) => {
-    setOpen(false);
-    router.push(href);
-  };
+  const dismiss = () => { setOpen(false); setAt(-1); };
+  useEffect(() => {
+    if (!expanded || at < 0) return;
+    document.getElementById(`${list}-${at}`)?.scrollIntoView({ block: "nearest" });
+  }, [expanded, at, list]);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (at >= 0 && found[at]) return go(found[at].href);
-    go(`/store/all/${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`);
+    const target = expanded && at >= 0 ? choices[at]?.href : undefined;
+    dismiss();
+    router.push(target ?? allHref);
   };
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowDown") {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === "Escape" && open) {
       e.preventDefault();
-      setAt((i) => Math.min(i + 1, found.length - 1));
+      dismiss();
+    } else if (choices.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      e.preventDefault();
       setOpen(true);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setAt((i) => Math.max(i - 1, -1));
-    } else if (e.key === "Escape") {
-      setOpen(false);
-      setAt(-1);
+      const end = choices.length;
+      setAt((i) => e.key === "ArrowDown" ? (i >= end ? 0 : i + 1) : (i <= 0 ? end : i - 1));
     }
   };
 
   return (
     <div className={`shell pointer-events-none z-30 py-3 lg:py-4 ${pinned ? "store-chips sticky top-[5.25rem]" : "relative"}`}>
-      <div className="pointer-events-auto grid gap-2 rounded-[1.6rem] border border-bone/10 bg-coal/[0.97] p-1.5 shadow-[0_18px_50px_-18px_rgb(0_0_0/0.85)] lg:flex lg:items-center lg:rounded-full">
-        <form role="search" onSubmit={submit} className="relative lg:w-[22rem] lg:shrink-0">
+      <div className="pointer-events-auto grid grid-cols-1 gap-2 rounded-[1.6rem] border border-bone/10 bg-coal/[0.97] p-1.5 shadow-[0_18px_50px_-18px_rgb(0_0_0/0.85)] lg:flex lg:items-center lg:rounded-full">
+        <form role="search" onSubmit={submit} className="relative lg:w-[22rem] lg:shrink-0"
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) dismiss(); }}>
           <label htmlFor={`${list}-q`} className="sr-only">Search the store</label>
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" aria-hidden />
           <input
@@ -68,53 +81,67 @@ export function StoreBar({ hits, themes, active, pinned = true }: { hits: Hit[];
               setAt(-1);
             }}
             onFocus={() => setOpen(true)}
-            onBlur={() => setTimeout(() => setOpen(false), 150)}
             onKeyDown={onKey}
             role="combobox"
-            aria-expanded={open && found.length > 0}
-            aria-controls={list}
-            aria-activedescendant={at >= 0 ? `${list}-${at}` : undefined}
+            aria-expanded={expanded}
+            aria-autocomplete="list"
+            aria-controls={expanded ? list : undefined}
+            aria-activedescendant={expanded && at >= 0 ? `${list}-${at}` : undefined}
             className="h-11 w-full rounded-full bg-ink/60 pl-11 pr-10 text-base text-bone placeholder:text-mute focus:outline-none focus-visible:ring-1 focus-visible:ring-gold/60 [&::-webkit-search-cancel-button]:hidden"
           />
           {q && (
-            <button type="button" onClick={() => (setQ(""), input.current?.focus())} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-mute hover:text-bone" aria-label="Clear the search">
+            <button type="button" onClick={() => { setQ(""); setAt(-1); input.current?.focus(); }} className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-mute hover:text-bone" aria-label="Clear the search">
               <X className="h-4 w-4" aria-hidden />
             </button>
           )}
-          {open && found.length > 0 && (
-            <ul id={list} role="listbox" aria-label="Suggestions" className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-10 grid overflow-hidden rounded-2xl border border-line bg-coal py-1.5 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.9)]">
-              {found.map((h, i) => (
-                <li key={h.href} id={`${list}-${i}`} role="option" aria-selected={i === at}>
-                  <Link href={h.href} onClick={() => setOpen(false)} className={`flex items-baseline justify-between gap-4 px-4 py-2.5 ${i === at ? "bg-bone/[0.07]" : "hover:bg-bone/[0.05]"}`}>
+          <span role="status" className="sr-only">
+            {open && query && found.length > 0 ? `${found.length} matches. Use the arrow keys to choose a product.` : ""}
+          </span>
+          {open && query && !found.length && (
+            <p className="search-options px-5 py-4 text-sm text-bone/85" role="status">
+              No matches. Try “gloves”, “wraps” or “hoodies”.
+            </p>
+          )}
+          {expanded && (
+            <ul id={list} role="listbox" aria-label="Suggestions" data-lenis-prevent className="search-options py-1.5">
+              {choices.map((h, i) => (
+                <li role="presentation" key={h.href}>
+                  <Link id={`${list}-${i}`} role="option" tabIndex={-1} aria-selected={i === at}
+                    href={h.href} onClick={dismiss} onMouseDown={(e) => e.preventDefault()}
+                    className="flex min-h-11 items-center justify-between gap-3 px-4 py-2">
                     <span className="truncate font-semibold">{h.name}</span>
-                    <span className="small shrink-0 text-mute">{h.sub}</span>
+                    <span className="shrink-0 text-xs text-mute">{h.sub}</span>
                   </Link>
                 </li>
               ))}
-              <li role="option" aria-selected={false}>
-                <Link href={`/store/all/?q=${encodeURIComponent(q.trim())}`} onClick={() => setOpen(false)} className="block border-t border-line px-4 py-2.5 text-[0.9rem] text-gold hover:bg-bone/[0.05]">
-                  Every result for “{q.trim()}”
+              <li role="presentation">
+                <Link id={`${list}-${choices.length}`} role="option" tabIndex={-1} aria-selected={at === choices.length}
+                  href={allHref} onClick={dismiss} onMouseDown={(e) => e.preventDefault()}
+                  className="block truncate border-t border-line px-4 py-3 text-sm text-gold-hi">
+                  View {found.length === 1 ? "1 result" : `all ${found.length} results`} for “{query}”
                 </Link>
               </li>
             </ul>
           )}
         </form>
-        <nav aria-label="Store themes" className="no-scrollbar flex gap-1 overflow-x-auto lg:flex-1">
-          {[{ slug: "", name: "All", n: 0 }, ...themes].map((t) => {
-            const current = (active ?? "") === t.slug;
-            return (
-              <Link
-                key={t.slug || "all"}
-                href={t.slug ? `/store/${t.slug}/` : "/store/"}
-                aria-current={current ? "page" : undefined}
-                className={`flex shrink-0 items-baseline gap-1.5 rounded-full px-4 py-2.5 text-[0.95rem] transition-colors duration-300 ${current ? "bg-gold text-ink" : "text-bone/80 hover:bg-bone/[0.07] hover:text-bone"}`}
-              >
-                {t.name}
-                {t.n > 0 && <span className={`tnum text-[0.75rem] ${current ? "text-ink/60" : "text-mute"}`}>{t.n}</span>}
-              </Link>
-            );
-          })}
-          <Link href="/store/all/" className="ml-auto flex shrink-0 items-center gap-2 rounded-full border border-bone/15 px-4 py-2.5 text-[0.95rem] text-bone/85 transition-colors hover:border-bone/40 hover:text-bone">
+        <nav aria-label="Store categories" className="flex min-w-0 items-center gap-1 lg:flex-1">
+          <div className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto">
+            {[{ slug: "", name: "All", n: 0 }, ...themes].map((t) => {
+              const current = (active ?? "") === t.slug;
+              return (
+                <Link
+                  key={t.slug || "all"}
+                  href={t.slug ? `/store/${t.slug}/` : "/store/"}
+                  aria-current={current ? "page" : undefined}
+                  className={`flex shrink-0 items-baseline gap-1.5 rounded-full px-4 py-2.5 text-[0.95rem] transition-colors duration-300 ${current ? "bg-gold text-ink" : "text-bone/80 hover:bg-bone/[0.07] hover:text-bone"}`}
+                >
+                  {t.name}
+                  {t.n > 0 && <span className={`tnum text-[0.75rem] ${current ? "text-ink/60" : "text-mute"}`}>{t.n}</span>}
+                </Link>
+              );
+            })}
+          </div>
+          <Link href="/store/all/" className="ml-auto flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-bone/15 px-3 py-2.5 hover:border-gold/60 sm:px-4 text-[0.95rem] text-bone/85 transition-colors hover:border-bone/40 hover:text-bone">
             <SlidersHorizontal className="h-4 w-4" aria-hidden />
             Filter
           </Link>

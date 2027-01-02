@@ -68,19 +68,16 @@ export function StoreHead({ title, intro, crumbs, children }: { title: string; i
 /** Delivery and payment, said once, near the top: what it costs to get the kit is the first thing people check. */
 export function StoreFacts({ compact }: { compact?: boolean }) {
   const facts: [string, string][] = [
-    [shipping.collect.label, "Free, in Lynnwood"],
-    ["Courier", `Anywhere in South Africa, ${zar(shipping.courier.price)}`],
-    ["Pay", "By EFT, or when you collect"],
+    ["Collection", "Free at our Lynnwood gym"],
+    ["Delivery", `${zar(shipping.courier.price)} across South Africa`],
+    ["Payment", "By EFT or on collection"],
   ];
   return (
-    <dl className={`fade-late flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] lg:text-[0.95rem] ${compact ? "lg:grid lg:grid-cols-3 lg:gap-x-10" : "lg:contents"}`}>
-      {facts.map(([k, v]) => (
-        <div key={k} className="lg:grid lg:content-start lg:gap-1">
-          <dt className="inline font-semibold text-bone lg:block">{k}<span className="lg:hidden">,</span> </dt>
-          <dd className="inline text-bone/65 lg:block">
-            <span className="lg:hidden">{v.replace(/^Anywhere in South Africa, /, "")}</span>
-            <span className="hidden lg:inline">{v}</span>
-          </dd>
+    <dl className={`fade-late grid gap-y-1.5 text-[0.9rem] sm:grid-cols-3 sm:gap-x-5 lg:text-[0.95rem] ${compact ? "lg:gap-x-8" : "lg:contents"}`}>
+      {facts.map(([label, detail]) => (
+        <div key={label} className="grid grid-cols-[5.5rem_1fr] content-start gap-1 sm:grid-cols-1">
+          <dt className="font-semibold text-bone">{label}</dt>
+          <dd className="text-bone/75">{detail}</dd>
         </div>
       ))}
     </dl>

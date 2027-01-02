@@ -23,7 +23,7 @@ export const categories: Category[] = [
     line: "Gloves, mitts and wraps",
     metaTitle: "Boxing Gloves, Mitts & Hand Wraps South Africa",
     metaDescription:
-      "Training, sparring and junior boxing gloves, bag and focus mitts, hand wraps and skipping ropes, chosen by the coaches at All Saints Boxing, Pretoria. Collect in Lynnwood or have them couriered.",
+      "Shop training gloves, sparring gloves, mitts, wraps and skipping ropes. Collect in Lynnwood, Pretoria or choose delivery across South Africa.",
     intro: "Gloves, mitts and wraps the coaches would put on their own hands.",
     related: "/boxing-classes-pretoria/",
     tone: "#d8361f",
@@ -35,7 +35,7 @@ export const categories: Category[] = [
     metaTitle: "Boxing Headgear, Mouthguards & Groin Guards",
     metaDescription:
       "Sparring headgear, mouthguards and groin guards for boxing. Compulsory on sparring days at All Saints Boxing. Collect in Lynnwood, Pretoria, or have them couriered.",
-    intro: "What protects you when the work gets real. Compulsory on sparring days.",
+    intro: "Choose headgear, a mouthguard and a groin guard for sparring.",
     related: "/sparring/",
     tone: "#5fa3a0",
   },
@@ -52,10 +52,10 @@ export const categories: Category[] = [
     slug: "apparel",
     name: "Apparel",
     line: "Round one: Corner Culture",
-    metaTitle: "All Saints Boxing Apparel: Corner Culture Tees, Hoodies, Shorts & Trousers",
+    metaTitle: "Boxing Apparel in South Africa",
     metaDescription:
-      "Corner Culture, the first All Saints apparel range: fifteen cut-paper boxing designs on tees, hoodies, shorts and trousers, men's and women's. Collect in Lynnwood, Pretoria, or have it couriered.",
-    intro: "Round one of All Saints apparel: Corner Culture, fifteen designs on tees, hoodies, shorts and trousers, for men and women. More rounds to come.",
+      "Shop All Saints Boxing tees, hoodies, shorts and trousers for men and women. Choose a Corner Culture print and collect in Pretoria or order delivery.",
+    intro: "Pick a print, then try it on a tee, hoodie, pair of shorts or trousers. Switch between fits and colours to compare.",
   },
 ];
 

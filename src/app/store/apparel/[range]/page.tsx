@@ -1,10 +1,11 @@
+import { designCover, pageMeta } from "@/lib/metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SimilarProducts } from "@/components/store/SimilarProducts";
 import { StoreBar } from "@/components/store/StoreBar";
 import { StoreFilters } from "@/components/store/StoreFilters";
 import { ThemeBanner } from "@/components/store/ThemeBanner";
-import { designsIn, liveRanges, rangeBySlug } from "@/data/apparel";
+import { designsIn, liveRanges, rangeBySlug, rangePath } from "@/data/apparel";
 import { designItemsIn, optionsFor, quickApparel, storeBar, wallOf } from "@/data/store";
 
 export const dynamicParams = false;
@@ -17,11 +18,14 @@ export async function generateMetadata({ params }: PageProps<"/store/apparel/[ra
   const { range } = await params;
   const r = rangeBySlug(range);
   if (!r) return {};
-  return {
-    title: { absolute: `${r.name}: Boxing Tees, Hoodies, Shorts & Trousers | All Saints Store` },
-    description: `${r.line} ${designsIn(r.slug).length} designs on tees, hoodies, shorts and trousers, men's and women's, from All Saints Boxing in Lynnwood, Pretoria.`.slice(0, 158),
-    alternates: { canonical: `/store/apparel/${r.slug}/` },
-  };
+  const list = designsIn(r.slug);
+  if (!list.length) return {};
+  return pageMeta(
+    rangePath(r),
+    `${r.name} Boxing Clothing`,
+    `${r.line} Explore ${list.length} designs on tees, hoodies, shorts and trousers. Collect in Pretoria or order delivery.`,
+    designCover(list[0]),
+  );
 }
 
 /** One apparel range: its banner (a wall of its posters), then its designs, on whichever garment and fit are chosen. */

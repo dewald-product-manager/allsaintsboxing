@@ -43,7 +43,7 @@ const SHOTS: Shot[] = [
 /** The real gym: the academy's own photographs, three across, with their captions. */
 export function RoomSequence() {
   return (
-    <section className="cv-auto shell py-20 lg:py-40 [contain-intrinsic-size:auto_1800px]" aria-labelledby="room-title">
+    <section className="shell py-20 lg:py-40" aria-labelledby="room-title">
       <div className="grid gap-6 pb-16 lg:grid-cols-12 lg:items-end lg:gap-8 lg:pb-20">
         <h2 id="room-title" className="display display-xl lg:col-span-6" data-reveal suppressHydrationWarning>
           The room

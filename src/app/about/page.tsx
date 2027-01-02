@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta, photo } from "@/lib/metadata";
 import Link from "next/link";
 import { ApplyBand } from "@/components/ApplyBand";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -6,19 +6,19 @@ import { Img } from "@/components/Img";
 import { Ledger, LedgerRows } from "@/components/Ledger";
 import { fighterSpotlight, site } from "@/data/site";
 
-export const metadata: Metadata = {
-  title: "About the academy and coaches",
-  description:
-    "All Saints Boxing Academy is a pure boxing gym in Lynnwood, Pretoria, run by Coach Vusi and Coach Rayyaan. Small classes, coached properly, for committed members.",
-  alternates: { canonical: "/about/" },
-};
+export const metadata = pageMeta(
+  "/about/",
+  "Our Pretoria Boxing Coaches and Academy",
+  "Meet Coach Vusi and Coach Rayyaan at All Saints Boxing Academy in Lynnwood, Pretoria. See how small classes work and what the coaches expect in the gym.",
+  photo("real-ring", "The ring at All Saints Boxing Academy in Lynnwood"),
+);
 
 /** Each statement in two parts: the second is set in gold. */
 const beliefs = [
-  { t: ["Boxing is", "a craft."], b: "It's learned one habit at a time, over months and years. We teach it that way, and we never dress it up as something else." },
+  { t: ["Boxing is", "a craft."], b: "Start with your stance. Keep your balance as you move. Bring your hand back to your guard after every jab. That’s how we teach." },
   { t: ["Fewer people.", "More coaching."], b: "Classes are booked and capped, so a coach knows your name, your stance and what you got wrong last week." },
-  { t: ["Commitment", "over numbers."], b: "We'd rather coach the people who turn up than sign up people who don't. That's why membership starts with an application." },
-  { t: ["Safety", "is earned."], b: "Contact is voluntary and always supervised. Nobody spars until a coach says they're ready, and never without the right gear." },
+  { t: ["Commitment", "over numbers."], b: "We ask you to apply so a coach can learn what you want to achieve and how often you can train." },
+  { t: ["Sparring", "is optional."], b: "Contact is voluntary and always supervised. Nobody spars until a coach says they're ready, and never without the right gear." },
 ];
 
 /** The lighter end of the code of conduct (src/data/legal.ts): each rule taken from there, put shortly, with a line of our own. */

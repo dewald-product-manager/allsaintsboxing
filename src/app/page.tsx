@@ -1,3 +1,4 @@
+import { pageMeta, photo } from "@/lib/metadata";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppSoon } from "@/components/AppSoon";
@@ -17,13 +18,19 @@ import { SpinBadge } from "@/components/SpinBadge";
 import { StatueWarp } from "@/components/StatueWarp";
 import { Ticker } from "@/components/Ticker";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
-import { fighterSpotlight, faqs, site } from "@/data/site";
+import { fighterSpotlight, faqs, plans, site } from "@/data/site";
 import { waysIn } from "@/data/programmes";
 import { productBySlug } from "@/data/products";
 import { JsonLd } from "@/lib/jsonld";
+import { zar } from "@/lib/format";
 import { gymJsonLd } from "@/lib/schema";
 
-export const metadata = { alternates: { canonical: "/" } };
+export const metadata = pageMeta(
+  "/",
+  "Boxing Gym in Lynnwood, Pretoria East",
+  `Train at All Saints Boxing Academy in Lynnwood. Explore coached classes for beginners and experienced boxers, daily start times and plans from ${zar(plans[0].price)} a month.`,
+  photo("sil-red-punch", "A boxer throwing a jab in the red studio light"),
+);
 
 const tickerItems = [
   `Open ${site.hours.open}–${site.hours.close} daily`,
@@ -36,7 +43,7 @@ const tickerItems = [
 const featured = ["training-gloves", "hand-wraps", "headgear", "whey-protein-2kg"].map((s) => productBySlug(s)!);
 
 const facts = [
-  { value: "04:30", label: "First class, every day of the week" },
+  { value: site.hours.open, label: "First class, seven days a week" },
   { value: "2–4", label: "Coached classes a week, depending on your plan" },
   { value: "Fri & Sat", label: "Supervised sparring, once your coach approves you" },
 ];
@@ -64,7 +71,8 @@ export default function Home() {
       </div>
 
       {/* What we are: the boxer emerges from the black */}
-      <section className="cv-auto relative isolate overflow-hidden [contain-intrinsic-size:auto_1150px]" aria-labelledby="manifesto-title">
+      {/* Keep sections before the timetable measurable so the first jump lands at the same place as later jumps. */}
+      <section className="relative isolate overflow-hidden" aria-labelledby="manifesto-title">
         {/* Phones: the boxer first, the full width of the screen, sinking into the black under him; the words follow
             on plain black. Wider: he stands to the right of the words. */}
         <div className="parallax feather-bottom relative aspect-[4/3] overflow-hidden lg:hidden">
@@ -81,10 +89,10 @@ export default function Home() {
               Nothing else.
             </h2>
             <p className="lede max-w-lg" data-reveal suppressHydrationWarning style={{ "--d": "120ms" } as React.CSSProperties}>
-              Plenty of gyms sell boxing as a workout. We teach it as a sport: stance, feet, defence, the jab, and the patience to build on it.
+              It starts with your feet. Find your balance, keep your guard up and land a clean jab. Then do it again, with a coach watching what changes.
             </p>
             <p className="max-w-lg text-bone/75" data-reveal suppressHydrationWarning style={{ "--d": "200ms" } as React.CSSProperties}>
-              Every class is booked and the numbers are capped, so a coach sees every member on the floor. That is why we take fewer people, and why we ask you to apply.
+              We keep classes small so your coach can see where your guard drops or your feet cross. Membership starts with an application. Once you join, book each class in advance.
             </p>
           </div>
           {/* Phones: three short rows, figure then words. Wider: three columns. */}
@@ -106,11 +114,11 @@ export default function Home() {
 
       {/* Ways in */}
       <Suspense>
-      <section className="cv-auto shell py-20 lg:py-40 [contain-intrinsic-size:auto_1250px]" aria-labelledby="ways-title">
+      <section className="shell py-20 lg:py-40" aria-labelledby="ways-title">
         <SectionHead
           id="ways-title"
-          title="Find your way in"
-          intro="Every member learns the same fundamentals. Where you start depends on who you are and what you want from the sport."
+          title="Ways to train"
+          intro="Start with a group class, work one-to-one with a coach or get ready for your first sparring round."
         />
         <ProgrammeIndex items={waysIn} />
       </section>
@@ -186,10 +194,10 @@ export default function Home() {
       <section className="cv-auto shell border-t border-line py-20 lg:py-32" aria-labelledby="kit-title">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
             <div className="grid max-w-xl gap-4">
-              <h2 id="kit-title" className="display display-lg" data-reveal suppressHydrationWarning>Kit the coaches use</h2>
-              <p className="text-bone/75" data-reveal suppressHydrationWarning>Gloves, wraps, protection and the basics. Order online, collect at the gym.</p>
+              <h2 id="kit-title" className="display display-lg" data-reveal suppressHydrationWarning>Boxing kit</h2>
+              <p className="text-bone/75" data-reveal suppressHydrationWarning>Shop gloves, wraps and protective gear. Collect free in Lynnwood or choose delivery anywhere in South Africa.</p>
             </div>
-            <Link href="/store/" className="btn btn-line" data-reveal suppressHydrationWarning>See the store</Link>
+            <Link href="/store/" className="btn btn-line" data-reveal suppressHydrationWarning>Shop the store</Link>
           </div>
           <div className="grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-4">
             {featured.map((p) => (
@@ -204,7 +212,7 @@ export default function Home() {
       <Ledger
         id="faq-title"
         title="Before you apply"
-        intro={<>What people want to know before their first session. Still unsure? <Link href="/contact/" className="link text-bone">Ask a coach</Link>.</>}
+        intro={<>Questions about your first class, membership or sparring? <Link href="/contact/" className="link text-bone">Ask a coach</Link>.</>}
         className="cv-auto border-t border-line"
       >
         <Faq items={faqs.slice(0, 6)} />
@@ -228,10 +236,10 @@ export default function Home() {
           </div>
           <div className="grid gap-7 lg:order-1 lg:col-span-5">
             <h2 id="apply-title" className="display max-w-[13ch] text-[clamp(2.1rem,4.1vw,3.9rem)]" data-reveal suppressHydrationWarning>
-              Ready to <span className="gold-text">commit?</span>
+              Ready to <span className="gold-text">box?</span>
             </h2>
             <p className="lede max-w-md text-bone/80" data-reveal suppressHydrationWarning>
-              Tell us who you are and why you want to box. A coach reads every application and replies personally.
+              Tell us what you want to work on. A coach will read your application and get in touch about your first session.
             </p>
             <div className="flex flex-wrap gap-3" data-reveal suppressHydrationWarning>
               <Link href="/apply/" className="btn btn-primary" data-apply-cta>Start your application</Link>

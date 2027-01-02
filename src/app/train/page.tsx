@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta, photo } from "@/lib/metadata";
 import Link from "next/link";
 import { ApplySteps } from "@/components/ApplySteps";
 import { Plans } from "@/components/Plans";
@@ -8,12 +8,12 @@ import { SectionHead } from "@/components/SectionHead";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { waysInTrain } from "@/data/programmes";
 
-export const metadata: Metadata = {
-  title: "Train: classes, times and plans",
-  description:
-    "Every way to train at All Saints Boxing in Lynnwood, Pretoria: classes every hour from 04:30, juniors, women, private coaching, sparring and runs. Today's times, the three plans and how to start.",
-  alternates: { canonical: "/train/" },
-};
+export const metadata = pageMeta(
+  "/train/",
+  "Boxing Timetable and Training in Pretoria",
+  "Find a boxing class in Lynnwood, Pretoria. Check daily start times, evening runs and supervised sparring, then compare weekly training plans.",
+  photo("real-class", "Training at All Saints Boxing Academy"),
+);
 
 /**
  * The Train tab's first screen, and a page of its own on a desktop: every way in, when classes run, what it costs and
@@ -28,7 +28,7 @@ export default function TrainPage() {
           <span className="line"><span>Train</span></span>
         </h1>
         <p className="lede fade-late max-w-2xl text-bone/85">
-          A coached class every hour, every day of the week. Find your way in, check today&apos;s times, then apply.
+          Train in Lynnwood, Pretoria East, seven days a week. Check the <a href="#schedule" className="link text-bone">class timetable</a> or <a href="#plans" className="link text-bone">compare memberships</a>.
         </p>
         <div className="fade-late flex flex-wrap gap-3">
           <Link href="/apply/" className="btn btn-primary" data-apply-cta>Apply to train</Link>
@@ -39,8 +39,8 @@ export default function TrainPage() {
       <section className="shell py-16 lg:py-28" aria-labelledby="ways-title">
         <SectionHead
           id="ways-title"
-          title="Find your way in"
-          intro="Every member learns the same fundamentals. Where you start depends on who you are and what you want from the sport."
+          title="Ways to train"
+          intro="Start with a group class, work one-to-one with a coach or get ready for your first sparring round."
         />
         <ProgrammeIndex items={waysInTrain} />
       </section>
@@ -53,7 +53,7 @@ export default function TrainPage() {
         <SectionHead
           id="start-title"
           title="How to start"
-          intro="Apply online, hear back from a coach, train your first session. Questions first? Message us."
+          intro="Your application takes about ten minutes. A coach will get in touch to arrange your first session."
         />
         <ApplySteps />
         <div className="mt-12 flex flex-wrap gap-3">

@@ -2,7 +2,8 @@
 
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { garmentList, type FitId, type GarmentId } from "@/data/apparel";
+import { matchesSearch, searchedLook } from "@/lib/store-search";
+import { garmentList, garments, type FitId, type GarmentId } from "@/data/apparel";
 import { priceBands, sorts, type Facet, type StoreItem } from "@/data/store";
 import { ApparelMock } from "../ApparelMock";
 import { ProductThumb } from "../ProductImage";
@@ -12,7 +13,7 @@ type Options = Record<Facet, { id: string; label: string }[]>;
 type State = { q: string; sort: string } & Record<Facet, string[]>;
 
 const EMPTY: State = { q: "", sort: "featured", theme: [], type: [], range: [], fit: [], price: [] };
-const NAMES: Record<Facet, string> = { theme: "Theme", type: "Kind", range: "Apparel range", fit: "Fit", price: "Price" };
+const NAMES: Record<Facet, string> = { theme: "Category", type: "Product type", range: "Apparel range", fit: "Fit", price: "Price" };
 const GARMENTS = new Set<string>(garmentList.map((g) => g.id));
 
 /** Does an item pass every chosen filter, leaving one facet out (to count that facet's options)? */
@@ -21,12 +22,20 @@ function passes(it: StoreItem, s: State, skip?: Facet) {
   if (skip !== "type" && s.type.length && !it.types.some((t) => s.type.includes(t))) return false;
   if (skip !== "range" && s.range.length && !(it.range && s.range.includes(it.range))) return false;
   if (skip !== "fit" && s.fit.length && !it.fits?.some((f) => s.fit.includes(f))) return false;
-  if (skip !== "price" && s.price.length && !s.price.some((id) => { const b = priceBands.find((x) => x.id === id); return b && it.price >= b.min && it.price <= b.max; })) return false;
-  if (s.q) {
-    const words = s.q.toLowerCase().split(/\s+/).filter(Boolean);
-    if (!words.every((w) => it.words.includes(w))) return false;
+  if (skip !== "price" && s.price.length) {
+    const price = priceOf(it, s);
+    if (!s.price.some((id) => { const b = priceBands.find((x) => x.id === id); return b && price >= b.min && price <= b.max; })) return false;
   }
-  return true;
+  return !s.q || matchesSearch(it.words, s.q);
+}
+
+function selectedGarment(s: State) {
+  return (s.type.find((t) => GARMENTS.has(t)) as GarmentId | undefined) ?? searchedLook(s.q).garment;
+}
+
+function priceOf(it: StoreItem, s: State) {
+  const garment = it.kind === "design" && selectedGarment(s);
+  return garment ? garments[garment].price : it.price;
 }
 
 function readUrl(facets: Facet[]): State {
@@ -36,13 +45,15 @@ function readUrl(facets: Facet[]): State {
   return s;
 }
 function writeUrl(s: State, facets: Facet[]) {
-  const p = new URLSearchParams();
+  const p = new URLSearchParams(window.location.search);
+  for (const key of ["q", "sort", ...facets]) p.delete(key);
   if (s.q) p.set("q", s.q);
   for (const f of facets) if (s[f].length) p.set(f, s[f].join(","));
   if (s.sort !== "featured") p.set("sort", s.sort);
   const qs = p.toString();
   // Next keeps its own entry in history.state; replacing it with the same state keeps Back working as before.
-  history.replaceState(history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+  const search = qs ? `?${qs}` : "";
+  if (window.location.search !== search) history.replaceState(history.state, "", location.pathname + search + location.hash);
 }
 
 /**
@@ -60,24 +71,26 @@ export function StoreFilters({ items, options, label, sizes, quick = [] }: { ite
   const [sheet, setSheet] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const top = useRef<HTMLDivElement>(null);
-  const ready = useRef(false);
+  const [ready, setReady] = useState(false);
 
   // The address is read after the page is on screen (the page is static), then kept in step with every change.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setS(readUrl(facets));
-    ready.current = true;
+    setReady(true);
   }, [facets]);
   useEffect(() => {
-    if (ready.current) writeUrl(s, facets);
-  }, [s, facets]);
+    // Back closes a sheet by restoring its previous history entry. Commit the current
+    // filters to that entry once the sheet has closed, never to its temporary entry.
+    if (ready && !sheet) writeUrl(s, facets);
+  }, [ready, sheet, s, facets]);
 
   const results = useMemo(() => {
     const out = items.filter((it) => passes(it, s));
     const by: Record<string, (a: StoreItem, b: StoreItem) => number> = {
       featured: (a, b) => a.rank - b.rank,
-      "price-asc": (a, b) => a.price - b.price || a.rank - b.rank,
-      "price-desc": (a, b) => b.price - a.price || a.rank - b.rank,
+      "price-asc": (a, b) => priceOf(a, s) - priceOf(b, s) || a.rank - b.rank,
+      "price-desc": (a, b) => priceOf(b, s) - priceOf(a, s) || a.rank - b.rank,
       name: (a, b) => a.name.localeCompare(b.name),
     };
     return out.sort(by[s.sort] ?? by.featured);
@@ -88,10 +101,10 @@ export function StoreFilters({ items, options, label, sizes, quick = [] }: { ite
   const toggle = (f: Facet, id: string) =>
     setS((x) => ({ ...x, [f]: x[f].includes(id) ? x[f].filter((v) => v !== id) : [...x[f], id] }));
   const chosen = facets.flatMap((f) => s[f].map((id) => ({ f, id, label: options[f]?.find((o) => o.id === id)?.label ?? id })));
-  const clear = () => setS((x) => ({ ...EMPTY, sort: x.sort }));
+  const clear = () => setS((x) => ({ ...EMPTY, sort: x.sort, q: x.q }));
   // Apparel shows on the garment and the fit filtered for, so "Hoodies" and "Women's" show every design on a woman in a hoodie.
-  const garment = s.type.find((t) => GARMENTS.has(t)) as GarmentId | undefined;
-  const fit = s.fit.length === 1 ? (s.fit[0] as FitId) : undefined;
+  const garment = selectedGarment(s);
+  const fit = s.fit.length === 1 ? (s.fit[0] as FitId) : !s.fit.length ? searchedLook(s.q).fit : undefined;
 
   // The phone sheet: a native dialog, closed by Back as well as by its own buttons.
   const openSheet = () => {
@@ -155,7 +168,7 @@ export function StoreFilters({ items, options, label, sizes, quick = [] }: { ite
   );
 
   return (
-    <div ref={top} className="shell grid scroll-mt-28 gap-6 pb-20 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-12">
+    <div ref={top} className="shell grid grid-cols-1 scroll-mt-28 gap-6 pb-20 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-12">
       <aside className="hidden lg:sticky lg:top-28 lg:block lg:max-h-[calc(100svh-8rem)] lg:self-start lg:overflow-y-auto lg:pr-2" data-lenis-prevent aria-label="Filters">
         <SearchBox value={s.q} onChange={(q) => setS((x) => ({ ...x, q }))} id="f-q-wide" />
         <div className="mt-5">{facetList("w")}</div>
@@ -243,9 +256,12 @@ export function StoreFilters({ items, options, label, sizes, quick = [] }: { ite
           </ul>
         ) : (
           <div className="grid justify-items-start gap-4 border border-line bg-coal p-8">
-            <h2 className="display display-sm">Nothing matches that</h2>
-            <p className="text-bone/70">Try fewer filters, or another word.</p>
-            <button type="button" onClick={() => setS(EMPTY)} className="btn btn-primary">Clear the filters</button>
+            <h2 className="display display-sm">No matching products</h2>
+            <p className="text-bone/70">{s.q ? "Try a shorter product name or clear your search." : "Remove a filter to see more products."}</p>
+            <div className="flex flex-wrap gap-3">
+              {s.q && <button type="button" onClick={() => setS((x) => ({ ...x, q: "" }))} className="btn btn-primary">Clear search</button>}
+              {chosen.length > 0 && <button type="button" onClick={clear} className="btn btn-line">Clear filters</button>}
+            </div>
           </div>
         )}
       </div>
@@ -293,11 +309,17 @@ function SearchBox({ value, onChange, id }: { value: string; onChange: (q: strin
         type="search"
         enterKeyHint="search"
         autoComplete="off"
-        placeholder="Search"
+        placeholder="Search this selection"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-11 w-full rounded-full border border-bone/10 bg-ink/60 pl-11 pr-4 text-base text-bone placeholder:text-mute focus:outline-none focus-visible:ring-1 focus-visible:ring-gold/60 [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-full border border-bone/10 bg-ink/60 pl-11 pr-11 text-base text-bone placeholder:text-mute focus:outline-none focus-visible:ring-1 focus-visible:ring-gold/60 [&::-webkit-search-cancel-button]:hidden"
       />
+      {value && (
+        <button type="button" aria-label="Clear search" onClick={() => { onChange(""); document.getElementById(id)?.focus(); }}
+          className="absolute right-0 top-0 grid h-11 w-11 place-items-center rounded-full text-mute hover:text-bone">
+          <X className="h-4 w-4" aria-hidden />
+        </button>
+      )}
     </div>
   );
 }

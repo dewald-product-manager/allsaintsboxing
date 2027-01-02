@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
+import { pageMeta, photo } from "@/lib/metadata";
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ContactForm } from "@/components/ContactForm";
 import { site } from "@/data/site";
 
-export const metadata: Metadata = {
-  title: "Contact and directions, Lynnwood, Pretoria",
-  description:
-    "Find All Saints Boxing in Lynnwood, Pretoria East. Open 04:30–20:30 every day. Send a message or apply to train.",
-  alternates: { canonical: "/contact/" },
-};
+export const metadata = pageMeta(
+  "/contact/",
+  "Contact and Directions to Our Lynnwood Gym",
+  `Find ${site.name}${site.address ? ` at ${site.address.street}` : ""} in ${site.locality}, ${site.city}. Get directions, check gym hours or contact a coach.`,
+  photo("real-ring", "Inside the All Saints Boxing gym in Lynnwood"),
+);
 
 const mapsQuery = encodeURIComponent(
   site.address ? `${site.name}, ${site.address.street}, ${site.locality}, ${site.city}` : `${site.name}, ${site.locality}, ${site.city}`,

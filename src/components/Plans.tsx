@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { plans } from "@/data/site";
+import { packages, plans } from "@/data/site";
 import { zar } from "@/lib/format";
 import { SectionHead } from "./SectionHead";
 
@@ -8,13 +8,14 @@ import { SectionHead } from "./SectionHead";
  * On a phone "a month" sits under the price, so a price never splits. Used on the home page and the Train tab.
  */
 export function Plans() {
+  const four = packages.find((pkg) => pkg.id === "4-days")!;
   return (
-    <section className="cv-auto shell py-20 lg:py-40" aria-labelledby="plans-title">
+    <section id="plans" className="cv-auto shell py-20 lg:py-40" aria-labelledby="plans-title">
       <SectionHead
         id="plans-title"
-        title="Pick your commitment"
-        intro="Three plans, priced by how often you train. Twelve-month agreement, then month to month. Cancel with 20 business days' notice."
-        action={{ href: "/membership/", label: "All prices and terms" }}
+        title="Membership plans"
+        intro="Choose how many classes you can make each week. Membership starts with 12 months, then continues month to month."
+        action={{ href: "/membership/", label: "Compare prices and terms" }}
       />
       <ul className="border-t border-line">
         {plans.map((p, i) => (
@@ -37,7 +38,7 @@ export function Plans() {
         ))}
       </ul>
       <p className="mt-8 text-bone/75">
-        Want a coach to yourself? <Link href="/private-boxing-coaching-pretoria/" className="link text-bone">Private coaching</Link> starts at {zar(1200)} per person.
+        Prefer a smaller session? <Link href="/private-boxing-coaching-pretoria/" className="link text-bone">Four coaching sessions</Link> cost {zar(four.solo)} one-to-one or {zar(four.group)} per person in a group of two to four.
       </p>
     </section>
   );

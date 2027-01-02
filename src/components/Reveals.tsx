@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 /**
  * Scroll reveals and photo arrival, for the whole page:
@@ -16,11 +16,12 @@ import { useEffect } from "react";
  */
 export function Reveals() {
   const pathname = usePathname();
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!("IntersectionObserver" in window)) {
       document.querySelectorAll("[data-reveal], [data-clip]").forEach((el) => el.classList.add("in"));
       return;
     }
+    // Arm the hidden state only once this component can also reveal it.
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -30,7 +31,7 @@ export function Reveals() {
           }
         }
       },
-      { rootMargin: "0px 0px -6% 0px", threshold: 0.04 },
+      { rootMargin: "0px 0px 32px 0px", threshold: 0 },
     );
     const runway = new IntersectionObserver(
       (entries) => {
@@ -65,6 +66,13 @@ export function Reveals() {
         arrive(img);
       });
     };
+    // Client-side navigations do not run the initial inline script. Avoid hiding the new
+    // first screen during a page transition or when restoring an earlier scroll position.
+    document.querySelectorAll("[data-reveal]:not([data-shown]):not(.in), [data-clip]:not(.in)").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0 && r.right > 0 && r.left < innerWidth) el.classList.add("in");
+    });
+    document.documentElement.classList.add("reveal-ready");
     scan(document);
     const mo = new MutationObserver((records) => {
       for (const r of records)
@@ -81,6 +89,7 @@ export function Reveals() {
     });
     mo.observe(document.body, { childList: true, subtree: true });
     return () => {
+      document.documentElement.classList.remove("reveal-ready");
       io.disconnect();
       runway.disconnect();
       loops.disconnect();

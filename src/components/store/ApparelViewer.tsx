@@ -27,6 +27,7 @@ import {
   type Design,
   type Look,
 } from "@/data/apparel";
+import { site } from "@/data/site";
 import { BASE } from "@/lib/base";
 import { useCart } from "@/lib/cart";
 import { zar } from "@/lib/format";
@@ -174,6 +175,11 @@ export function ApparelViewer({ range, ids, start: startAt }: { range: string; i
       ro.disconnect();
     };
   }, [paint, settleUnder, list.length]);
+
+  // Keep the tab title in step with the current design, including links to a specific garment.
+  useEffect(() => {
+    if (d) document.title = `${d.name} ${g.label} – ${zar(g.price)} | ${site.shortName}`;
+  }, [d, g]);
 
   // The address follows the design and the look (replaced, not added, so Back still leaves the page). Not on the
   // first render: the look in the address hasn't been read yet.

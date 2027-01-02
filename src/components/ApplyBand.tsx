@@ -18,7 +18,7 @@ export function ApplyBand() {
           Show up. Every time.
         </h2>
         <p className="max-w-sm text-bone/80" data-reveal suppressHydrationWarning>
-          If you&apos;re ready to commit to the work, tell us about yourself. A coach will be in touch.
+          Apply online in about ten minutes. A coach will contact you about your first class.
         </p>
         <Link href="/apply/" className="btn btn-primary" data-reveal suppressHydrationWarning>
           Apply to train

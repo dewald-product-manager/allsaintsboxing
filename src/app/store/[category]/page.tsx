@@ -1,3 +1,4 @@
+import { pageMeta, productCover } from "@/lib/metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import { SimilarProducts } from "@/components/store/SimilarProducts";
 import { StoreBar } from "@/components/store/StoreBar";
 import { StoreFilters } from "@/components/store/StoreFilters";
 import { ThemeBanner } from "@/components/store/ThemeBanner";
-import { categories, categoryBySlug, typesIn } from "@/data/products";
+import { categories, categoryBySlug, productsIn, typesIn } from "@/data/products";
 import { itemsIn, optionsFor, quickTypes, storeBar, topOf } from "@/data/store";
 
 export const dynamicParams = false;
@@ -19,11 +20,8 @@ export async function generateMetadata({ params }: PageProps<"/store/[category]"
   const { category } = await params;
   const c = categoryBySlug(category);
   if (!c) return {};
-  return {
-    title: { absolute: `${c.metaTitle} | All Saints Store` },
-    description: c.metaDescription,
-    alternates: { canonical: `/store/${c.slug}/` },
-  };
+  const first = productsIn(c.slug)[0];
+  return pageMeta(`/store/${c.slug}/`, c.metaTitle, c.metaDescription, first && productCover(first));
 }
 
 /**

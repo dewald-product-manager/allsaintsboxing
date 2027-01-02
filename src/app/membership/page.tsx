@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta, photo } from "@/lib/metadata";
 import Link from "next/link";
 import { ApplyBand } from "@/components/ApplyBand";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -9,12 +9,12 @@ import { PackagesTable } from "@/components/ProgrammePage";
 import { faqs, plans, site, terms } from "@/data/site";
 import { zar } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: { absolute: "Boxing Gym Prices Pretoria, Memberships | All Saints" },
-  description:
-    "All Saints Boxing membership prices: Basic R650, Intermediate R850 and Advanced R1 250 a month in Lynnwood, Pretoria. Private coaching packages from R1 200.",
-  alternates: { canonical: "/membership/" },
-};
+export const metadata = pageMeta(
+  "/membership/",
+  "Boxing Membership Prices in Pretoria",
+  `Compare two, three and four coached classes a week in Lynnwood, Pretoria. Plans start at ${zar(plans[0].price)} a month. See terms and one-to-one or group coaching fees.`,
+  photo("wraps-red", "A boxer wrapping her hands before training"),
+);
 
 export default function MembershipPage() {
   return (
@@ -25,7 +25,7 @@ export default function MembershipPage() {
           <span className="line"><span>Membership and prices</span></span>
         </h1>
         <p className="lede fade-late max-w-2xl text-bone/85">
-          Pay for how often you train. Every plan gets the same coaches, the same floor and the same standard.
+          Choose two, three or four coached classes a week. Each plan starts with a 12-month term, then continues month to month.
         </p>
       </section>
 
@@ -62,8 +62,8 @@ export default function MembershipPage() {
 
       <Ledger
         id="terms-title"
-        title="The fine print"
-        intro="How membership works, in plain words."
+        title="Membership terms"
+        intro="Check how to pay, book classes, pause your membership or cancel."
         aside={
           <p className="small max-w-xs text-mute">
             Read the full <Link href="/terms/" className="link text-bone">membership terms</Link>. Registration and equipment fees, where they apply, are charged separately.
@@ -78,7 +78,7 @@ export default function MembershipPage() {
             { term: "Paying", body: `Monthly in advance, by ${terms.payBy}. ${terms.methods.join(", ")}.` },
             { term: "Freezing", body: "Apply in writing for injury, illness, pregnancy or travel. Frozen months don't count towards your 12." },
             { term: "Booking", body: "Book every class. Capacity is limited, so cancel in advance if you can't make it." },
-            { term: "Included", body: `Classes ${site.hours.open}–${site.hours.close} daily, the ${site.runs.time} runs and supervised sparring where your plan provides.` },
+            { term: "Included", body: `Gym access during booked classes between ${site.hours.open} and ${site.hours.close} daily, the ${site.runs.time} runs and supervised sparring where your plan provides.` },
           ]}
         />
       </Ledger>

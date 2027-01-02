@@ -1,3 +1,4 @@
+import { pageMeta, productCover } from "@/lib/metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,11 +11,8 @@ import { ShopHelp } from "@/components/ShopHeader";
 import { SimilarProducts } from "@/components/store/SimilarProducts";
 import { categoryBySlug, completeTheKit, productBySlug, productPath, products, shipping } from "@/data/products";
 import { zar } from "@/lib/format";
-import { imgSrc } from "@/lib/img";
 import { JsonLd } from "@/lib/jsonld";
-import { productShots } from "@/lib/product-shots";
 import { productJsonLd } from "@/lib/schema";
-import { absolute } from "@/lib/base";
 
 export const dynamicParams = false;
 
@@ -26,13 +24,12 @@ export async function generateMetadata({ params }: PageProps<"/store/[category]/
   const { product: slug } = await params;
   const p = productBySlug(slug);
   if (!p) return {};
-  const shot = productShots(p)[0];
-  return {
-    title: `${p.name}, ${zar(p.price)}`,
-    description: `${p.short} ${p.description[0]}`.slice(0, 158),
-    alternates: { canonical: productPath(p) },
-    openGraph: shot ? { images: [absolute(imgSrc(shot.name))] } : undefined,
-  };
+  return pageMeta(
+    productPath(p),
+    `${p.name} – ${zar(p.price)}`,
+    `${p.name} for ${zar(p.price)}. ${p.short} Collect free in Lynnwood, Pretoria or choose delivery in South Africa.`,
+    productCover(p),
+  );
 }
 
 /**

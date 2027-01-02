@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/metadata";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Clauses } from "@/components/Clauses";
 import { agreement, conduct, indemnity, landlordDisclaimer } from "@/data/legal";
 import { site } from "@/data/site";
 
-export const metadata: Metadata = {
-  title: "Membership terms, indemnity and code of conduct",
-  description: "The All Saints Boxing Academy membership agreement, participant indemnity, code of conduct and premises disclaimer.",
-  alternates: { canonical: "/terms/" },
-};
+export const metadata = pageMeta(
+  "/terms/",
+  "Membership Terms and Code of Conduct",
+  "Read the All Saints Boxing Academy membership agreement, participant indemnity, code of conduct and premises disclaimer.",
+);
 
 export default function TermsPage() {
   return (

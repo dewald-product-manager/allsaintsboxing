@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowDown, ArrowUpRight, Clock3 } from "lucide-react";
+import { plans, site } from "@/data/site";
+import { zar } from "@/lib/format";
 import { useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { cutSet, cutSrc, imgColor, imgSet, imgSrc } from "@/lib/img";
@@ -19,22 +22,41 @@ export function HeroStage() {
   const [covered, setCovered] = useState(false);
   const stage = useRef<HTMLElement>(null);
   const frame = useRef(0);
+  const motion = useRef<MediaQueryList | null>(null);
+
+  const resetDepth = () => {
+    cancelAnimationFrame(frame.current);
+    stage.current?.style.removeProperty("--mx");
+    stage.current?.style.removeProperty("--my");
+  };
 
   useEffect(() => {
+    const preference = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    motion.current = preference;
+    preference.addEventListener("change", resetDepth);
     // Once the page fully covers the stage it stops painting. Checked at most once a frame.
     let f = 0;
-    const read = () => { f = 0; setCovered(window.scrollY > window.innerHeight); };
+    let height = 0;
+    const read = () => { f = 0; setCovered(window.scrollY > height); };
+    const measure = () => {
+      height = stage.current?.offsetHeight ?? window.innerHeight;
+      read();
+    };
     const onScroll = () => { if (!f) f = requestAnimationFrame(read); };
-    read();
+    measure();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure);
     return () => {
+      preference.removeEventListener("change", resetDepth);
+      window.removeEventListener("resize", measure);
+      cancelAnimationFrame(frame.current);
       cancelAnimationFrame(f);
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
   const onPointerMove = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || !motion.current?.matches || covered) return;
     cancelAnimationFrame(frame.current);
     const { clientX, clientY } = e;
     frame.current = requestAnimationFrame(() => {
@@ -46,7 +68,8 @@ export function HeroStage() {
     });
   };
 
-  const sizes = "(min-width: 64rem) 72vw, 100vw";
+  // Object-fit covers a tall box on phones. Size both layers to the same painted width.
+  const sizes = "(min-width: 64rem) and (min-aspect-ratio: 5/4) min(177svh, 118vw), (min-width: 64rem) 100vw, max(100vw, 80svh)";
   // Both layers are part of the first view, so both are fetched early, the photo first. AVIF where it can be shown.
   preload(imgSrc(PHOTO).replace(".webp", ".avif"), { as: "image", type: "image/avif", imageSrcSet: imgSet(PHOTO, "avif"), imageSizes: sizes, fetchPriority: "high" });
   preload(cutSrc(PHOTO).replace(".webp", ".avif"), { as: "image", type: "image/avif", imageSrcSet: cutSet(PHOTO, "avif"), imageSizes: sizes });
@@ -75,8 +98,10 @@ export function HeroStage() {
     <section
       ref={stage}
       onPointerMove={onPointerMove}
+      onPointerLeave={resetDepth}
+      onPointerCancel={resetDepth}
       data-covered={covered}
-      className="hero-stage sticky top-0 isolate h-svh min-h-[36rem] overflow-hidden bg-ink [@media(max-height:36rem)]:relative"
+      className="hero-stage top-0 isolate h-svh overflow-hidden bg-ink"
       aria-label="All Saints Boxing"
     >
       <div className="hero-dim absolute inset-0">
@@ -85,7 +110,7 @@ export function HeroStage() {
         {/* Keeps the top edge dark for the navigation. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-40 bg-gradient-to-b from-ink/80 to-transparent" />
 
-        <div className="shell relative grid h-full content-end gap-7 pb-[calc(var(--dock)+0.5rem)] pt-28 lg:gap-10 lg:pb-[max(4rem,10vh)]">
+        <div className="shell hero-content relative grid h-full content-end pb-[calc(var(--dock)+0.5rem)] pt-28 lg:gap-10 lg:pb-[max(4rem,10vh)]">
           {/* The headline twice: filled behind the boxer's cut-out, and as an outline in front of it,
               so wherever the glove passes over a letter the letter still reads, traced in its own colour. */}
           <div className="hero-head grid" aria-hidden>
@@ -109,17 +134,28 @@ export function HeroStage() {
             ))}
           </div>
 
-          <div className="hero-copy z-[4] grid max-w-lg gap-6">
-            <h1 className="fade-late text-base sm:text-[clamp(1.1rem,1.5vw,1.3rem)] font-medium leading-snug text-bone/80">
-              <span className="text-bone">All Saints Boxing.</span> A boxing gym in Lynnwood, Pretoria, for people who show up.
-            </h1>
-            {/* The buttons and the player share one width: the player runs exactly as far as the buttons' row. */}
-            <div className="grid w-fit max-w-full gap-4">
-              <div className="fade-late flex flex-wrap gap-3">
-                <Link href="/apply/" className="btn btn-primary" data-apply-cta>Apply to train</Link>
-                <Link href="/first-session/" className="btn btn-line">Your first session</Link>
+          <div className="hero-copy z-[4] grid max-w-lg">
+            <div className="fade-late">
+              <h1 className="hero-byline">
+                <span>{site.name}</span>{" "}
+                <span>{site.locality}, {site.city} East</span>
+              </h1>
+              <div className="hero-info">
+                <a href="#schedule" aria-label={`Class timetable, open daily ${site.hours.open} to ${site.hours.close}`}>
+                  <Clock3 aria-hidden /> Daily {site.hours.open}–{site.hours.close} <ArrowDown aria-hidden />
+                </a>
+                <Link href="/membership/" aria-label={`Membership prices from ${zar(plans[0].price)} a month`}>
+                  From {zar(plans[0].price)}/month <ArrowUpRight aria-hidden />
+                </Link>
               </div>
-              <ThemeSound className="fade-late [animation-delay:1s]" />
+            </div>
+            {/* The buttons and the player share one width: the player runs exactly as far as the buttons' row. */}
+            <div className="hero-actions grid">
+              <div className="hero-buttons fade-late">
+                <Link href="/apply/" className="btn btn-primary" data-apply-cta>Apply to train <ArrowUpRight aria-hidden className="cta-arrow" /></Link>
+                <Link href="/first-session/" className="btn btn-line">First session</Link>
+              </div>
+              <ThemeSound className="fade-late [animation-delay:0.38s]" />
             </div>
           </div>
         </div>

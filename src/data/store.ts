@@ -35,7 +35,11 @@ export const items: StoreItem[] = [
       rank: i,
       isNew: p.isNew,
       product: p,
-      words: [p.name, p.short, types[p.type]?.name, categories.find((c) => c.slug === p.category)?.name].join(" ").toLowerCase(),
+      words: [p.name, p.short, types[p.type]?.name, categories.find((c) => c.slug === p.category)?.name,
+        ...(p.variants ?? []).map((v) => v.label), p.category === "nutrition" ? "supplements" : "boxing",
+        p.type === "rope" ? "skipping jump" : "", p.type === "groin" ? "groinguard" : "",
+        p.slug === "junior-gloves" ? "kids children" : "",
+      ].join(" ").toLowerCase(),
     }),
   ),
   ...designs.map((d, i): StoreItem => designItem(d, i)),
@@ -58,7 +62,7 @@ function designItem(d: Design, i: number): StoreItem {
     rank: 100 + i,
     design: d.id,
     fit: i % 2 ? "women" : "men",
-    words: [d.name, range?.name, range?.style, "apparel tee t-shirt shirt hoodie shorts trousers joggers pants men mens men's women womens women's"].join(" ").toLowerCase(),
+    words: [d.name, range?.name, range?.style, "boxing apparel clothing tees shirts hoodies shorts trousers joggers pants men mens women womens"].join(" ").toLowerCase(),
   };
 }
 
@@ -112,7 +116,7 @@ export function similarTo(at: { theme?: string; type?: string; range?: string; e
 export const priceBands = [
   { id: "u300", label: "Under R300", min: 0, max: 299 },
   { id: "300-500", label: "R300 to R500", min: 300, max: 500 },
-  { id: "500-800", label: "R500 to R800", min: 501, max: 800 },
+  { id: "500-800", label: "R501 to R800", min: 501, max: 800 },
   { id: "o800", label: "Over R800", min: 801, max: Infinity },
 ];
 
@@ -148,6 +152,7 @@ export function storeBar() {
   const hits = items.map((i) => ({
     name: i.name,
     href: i.href,
+    design: i.kind === "design",
     sub: i.kind === "design" ? (rangeBySlug(i.range!)?.name ?? "Apparel") : (types[i.types[0]]?.name ?? ""),
     words: i.words,
   }));

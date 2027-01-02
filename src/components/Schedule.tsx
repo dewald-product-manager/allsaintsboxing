@@ -59,7 +59,7 @@ export function Schedule() {
   };
 
   return (
-    <section id="schedule" className="cv-auto shell scroll-mt-24 py-20 lg:py-40 [contain-intrinsic-size:auto_1300px]" aria-labelledby="day-title">
+    <section id="schedule" className="shell py-20 lg:py-32" aria-labelledby="day-title">
       <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-16">
         <div className="grid content-start gap-6 lg:col-span-5">
           <h2 id="day-title" className="display display-xl tnum" aria-label={`Open ${site.hours.open} to ${site.hours.close}, every day`} data-reveal suppressHydrationWarning>
@@ -68,10 +68,10 @@ export function Schedule() {
             <span className="lg:block">{site.hours.close}</span>
           </h2>
           <p className="lede max-w-md" data-reveal suppressHydrationWarning>
-            A coached class every hour, on the half hour. Every day of the week.
+            Classes start every hour, from {fmt(OPEN)} to {fmt(LAST)} daily.
           </p>
           <p className="max-w-md text-bone/75" data-reveal suppressHydrationWarning>
-            Book your slot ahead and turn up ready to work. Before work, at lunch or after hours, there&rsquo;s a class that fits.
+            Choose a day to check class times, runs and sparring. All times are local to Pretoria. Members book each class in advance.
           </p>
           <Link href="/boxing-classes-pretoria/" className="link justify-self-start text-bone" data-reveal suppressHydrationWarning>
             How classes work
@@ -84,11 +84,11 @@ export function Schedule() {
               {s?.open && <span className="live-ping absolute inset-0 rounded-full bg-gold" />}
               <span className={`h-2.5 w-2.5 rounded-full ${s?.open ? "bg-gold" : "bg-mute"}`} />
             </span>
-            <span className={s?.open ? "text-bone" : "text-mute"}>{s?.text ?? "\u00a0"}</span>
+            <span className={s?.open ? "text-bone" : "text-mute"}>{s?.text ?? `Open daily from ${site.hours.open} to ${site.hours.close}.`}</span>
           </p>
 
           <div className="grid gap-2">
-            <div className="sched-days" role="tablist" aria-label="Day of the week">
+            <div className="sched-days" style={{ "--day": day } as React.CSSProperties} role="tablist" aria-label="Day of the week">
               {DAYS.map((x, i) => (
                 <button
                   key={x.id}
@@ -117,7 +117,7 @@ export function Schedule() {
             </p>
           </div>
 
-          <div id="sched-panel" role="tabpanel" aria-labelledby={`sched-tab-${d.id}`} className="sched-panel grid gap-6" key={d.id}>
+          <div id="sched-panel" role="tabpanel" aria-labelledby={`sched-tab-${d.id}`} className="sched-panel grid gap-6" tabIndex={0} key={d.id}>
             <div className="flex items-baseline justify-between gap-4">
               <h3 className="display display-sm">{d.name}</h3>
               {(isToday || isTomorrow) && (
@@ -128,7 +128,7 @@ export function Schedule() {
             <div className="grid gap-3">
               <div className="flex items-baseline justify-between gap-4">
                 <p className="font-semibold">Classes</p>
-                <p className="small text-mute">Every hour, {fmt(OPEN)} to {fmt(LAST)}</p>
+                <p className="small text-mute">{isToday && next !== null ? `Next at ${fmt(next)}` : isToday && now && now.min >= LAST ? "Next class tomorrow" : "Start times"}</p>
               </div>
               <ol className="sched-times" aria-label={`Class start times on ${d.name}`}>
                 {SLOTS.map((t) => {

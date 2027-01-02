@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/metadata";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { site } from "@/data/site";
 
-export const metadata: Metadata = {
-  title: "Privacy policy (POPIA)",
-  description: "How All Saints Boxing Academy collects, uses and protects your personal information under POPIA.",
-  alternates: { canonical: "/privacy/" },
-};
+export const metadata = pageMeta(
+  "/privacy/",
+  "Privacy Policy (POPIA)",
+  "How All Saints Boxing Academy collects, uses and protects your personal information under POPIA.",
+);
 
 // TODO: the academy must name its Information Officer and confirm retention periods.
 const sections: [string, string[]][] = [

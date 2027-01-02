@@ -32,7 +32,7 @@ export function ProgrammePage({ p }: { p: Programme }) {
           <p className="lede fade-late max-w-lg text-bone/85">{p.summary}</p>
           <div className="fade-late flex flex-wrap gap-3">
             <Link href="/apply/" className="btn btn-primary">Apply to train</Link>
-            <Link href="/membership/" className="btn btn-line">Prices</Link>
+            <Link href={p.slug === "private" ? "#packages" : "/membership/"} className="btn btn-line">{p.slug === "private" ? "Coaching prices" : "Membership prices"}</Link>
           </div>
         </div>
       </section>
@@ -105,6 +105,9 @@ export function ProgrammePage({ p }: { p: Programme }) {
                 <li key={w} className="display display-sm">{w}</li>
               ))}
             </ul>
+            {p.slug !== "private" && (
+              <Link href="/train/#schedule" className="link mt-5 inline-block text-bone">View the weekly timetable</Link>
+            )}
           </div>
           <p className="text-bone/75" data-reveal suppressHydrationWarning>
             {p.priceNote}{" "}

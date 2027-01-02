@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Img } from "./Img";
 
 export type IndexItem = { key: string; name: string; display: string; summary: string; href: string; image: string; imageAlt: string };
@@ -13,9 +14,17 @@ export type IndexItem = { key: string; name: string; display: string; summary: s
 export function ProgrammeIndex({ items }: { items: IndexItem[] }) {
   const [active, setActive] = useState(0);
   const current = items[active];
+  // Ignore rows merely crossed on the way to another one. Keyboard selection remains immediate.
+  const pending = useRef(0);
+  const cancel = () => window.clearTimeout(pending.current);
+  useEffect(() => cancel, []);
+  const preview = (i: number) => {
+    cancel();
+    pending.current = window.setTimeout(() => setActive(i), 65);
+  };
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+    <div className="grid min-w-0 grid-cols-1 gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
       <Shelf items={items} />
       <ul className="hidden border-t border-line lg:block">
         {items.map((p, i) => (
@@ -23,16 +32,18 @@ export function ProgrammeIndex({ items }: { items: IndexItem[] }) {
             <Link
               href={p.href}
               data-active={i === active}
-              onMouseEnter={() => setActive(i)}
-              onFocus={() => setActive(i)}
-              className="pi-row group grid grid-cols-[1fr_auto] items-center gap-6 py-5 lg:py-6"
+              onPointerEnter={(e) => { if (e.pointerType === "mouse") preview(i); }}
+              onPointerLeave={cancel}
+              onFocus={() => { cancel(); setActive(i); }}
+              className="pi-row group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-5 lg:py-6"
             >
-              <span className="pi-name display relative block text-[clamp(2.8rem,7.2vw,7rem)] leading-[0.86]">
+              <span className="pi-name display relative block text-[clamp(2.8rem,6.8vw,7rem)] leading-[0.86]">
                 {p.display}
                 <span className="pi-fill gold-text absolute inset-0" aria-hidden>
                   {p.display}
                 </span>
               </span>
+              <ArrowUpRight className="pi-arrow" aria-hidden />
             </Link>
           </li>
         ))}
@@ -52,7 +63,7 @@ export function ProgrammeIndex({ items }: { items: IndexItem[] }) {
           <div className="grid gap-4" aria-live="polite">
             <p key={current.key} className="pi-caption max-w-sm text-lg text-bone/85">{current.summary}</p>
             <Link href={current.href} className="link justify-self-start text-bone">
-              Explore {current.name.toLowerCase()}
+              View {current.name.toLowerCase()}
             </Link>
           </div>
         </div>
@@ -71,6 +82,7 @@ function Shelf({ items }: { items: IndexItem[] }) {
   const shelf = useRef<HTMLUListElement>(null);
   const frame = useRef(0);
 
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const step = () => {
     const el = shelf.current;
     const first = el?.firstElementChild as HTMLElement | null;
@@ -84,7 +96,7 @@ function Shelf({ items }: { items: IndexItem[] }) {
       if (!el) return;
       // At the far end the last card may not reach the snap line, so the last dot lights when the shelf can go no further.
       const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-      setAt(end ? items.length - 1 : Math.round(el.scrollLeft / step()));
+      setAt(end ? items.length - 1 : Math.max(0, Math.min(items.length - 1, Math.round(el.scrollLeft / step()))));
     });
   };
   const go = (i: number) => {
@@ -95,7 +107,7 @@ function Shelf({ items }: { items: IndexItem[] }) {
   };
 
   return (
-    <div className="grid gap-5 lg:hidden">
+    <div className="grid min-w-0 grid-cols-1 gap-5 lg:hidden">
       <ul ref={shelf} className="pi-shelf" onScroll={onScroll}>
         {items.map((p, i) => (
           <li key={p.key} className="pi-card" data-reveal suppressHydrationWarning style={{ "--d": `${Math.min(i, 2) * 70}ms` } as React.CSSProperties}>
@@ -103,9 +115,12 @@ function Shelf({ items }: { items: IndexItem[] }) {
               <span className="pi-card-photo relative block aspect-[4/5] overflow-hidden bg-steel">
                 <Img name={p.image} alt="" sizes="(min-width: 40rem) 22rem, 80vw" className="grade" />
               </span>
-              <span className="grid gap-1.5 pr-2">
-                <span className="display text-[2.35rem] leading-[0.9]">{p.display}</span>
-                <span className="text-bone/70">{p.summary}</span>
+              <span className="grid gap-2 pr-2">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="display text-[2.35rem] leading-[0.9]">{p.display}</span>
+                  <ArrowUpRight className="h-5 w-5 text-gold-hi" aria-hidden />
+                </span>
+                <span className="text-bone/75">{p.summary}</span>
               </span>
             </Link>
           </li>

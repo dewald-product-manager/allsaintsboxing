@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta, photo } from "@/lib/metadata";
 import { StoreFacts } from "@/components/ShopHeader";
 import { GearFigure } from "@/components/store/GearFigure";
 import { SimilarProducts } from "@/components/store/SimilarProducts";
@@ -9,12 +9,12 @@ import { rangeBySlug } from "@/data/apparel";
 import { categories, typesIn } from "@/data/products";
 import { itemsIn, storeBar, topOf, wallOf } from "@/data/store";
 
-export const metadata: Metadata = {
-  title: { absolute: "Boxing Gloves, Guards, Supplements & Apparel South Africa | All Saints Store" },
-  description:
-    "Boxing gloves, mitts, hand wraps, headgear, mouthguards, supplements and Corner Culture, the first All Saints apparel range, from All Saints Boxing in Pretoria. Collect in Lynnwood or have it couriered.",
-  alternates: { canonical: "/store/" },
-};
+export const metadata = pageMeta(
+  "/store/",
+  "Boxing Gear and Apparel in South Africa",
+  "Shop boxing gloves, wraps, guards, training supplements and Corner Culture apparel. Collect free in Lynnwood, Pretoria or get delivery across South Africa.",
+  photo("product-training-gloves", "All Saints Boxing store training gloves"),
+);
 
 const ctas: Record<string, string> = { gear: "Shop gear", guards: "Shop guards", nutrition: "Shop nutrition" };
 
@@ -35,9 +35,9 @@ export default function StorePage() {
       <ThemeBanner
         id="theme-apparel"
         title={cc.name}
-        line="Round one of All Saints apparel: fifteen cut-paper designs on tees, hoodies, shorts and trousers, for men and women."
-        href="/store/apparel/"
-        cta="See Corner Culture"
+        line="Fifteen boxing prints. Choose a design and see it on a tee, hoodie, pair of shorts or trousers."
+        href="/store/apparel/corner-culture/"
+        cta="Shop Corner Culture"
         image="banner-corner-culture"
         tone={cc.tone}
         items={topOf(itemsIn("apparel"), 10)}

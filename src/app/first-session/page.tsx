@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta, photo } from "@/lib/metadata";
 import Link from "next/link";
 import { ApplyBand } from "@/components/ApplyBand";
 import { ApplySteps } from "@/components/ApplySteps";
@@ -8,12 +8,12 @@ import { PhotoBand } from "@/components/PhotoBand";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { site } from "@/data/site";
 
-export const metadata: Metadata = {
-  title: "Your first boxing class in Lynnwood, Pretoria",
-  description:
-    "New to boxing? What happens before, during and after your first class at All Saints Boxing in Lynnwood, Pretoria East: what to bring, how booking works, and when sparring starts.",
-  alternates: { canonical: "/first-session/" },
-};
+export const metadata = pageMeta(
+  "/first-session/",
+  "Your First Boxing Class in Pretoria",
+  "What to bring, how to book and what you’ll learn in your first boxing class at All Saints in Lynnwood. No experience needed. Sparring is optional.",
+  photo("first-session-band", "A coach helping a new boxer with their guard"),
+);
 
 // Everything here comes from the academy's membership agreement, code of conduct and FAQ.
 const bring = [
@@ -39,8 +39,12 @@ export default function FirstSessionPage() {
           <span className="line"><span>Your first session</span></span>
         </h1>
         <p className="lede fade-late max-w-2xl text-bone/85">
-          No experience needed. Here is everything that happens between applying and your first round, so you walk in knowing what to expect.
+          New to boxing? Your coach will show you how to stand, move and throw a jab. You can train without sparring.
         </p>
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <Link href="/train/#schedule" className="link text-bone">Check class times</Link>
+          <Link href="/membership/" className="link text-bone">See membership prices</Link>
+        </div>
       </section>
 
       <PhotoBand name="first-session-band" alt="A coach adjusting a new member's guard in a misty teal-lit gym" position="50% 40%" />
@@ -75,7 +79,7 @@ export default function FirstSessionPage() {
       </section>
 
       <section className="shell grid gap-10 border-t border-line py-20 lg:grid-cols-12 lg:py-28" aria-labelledby="contact-title">
-        <h2 id="contact-title" className="display display-md lg:col-span-4" data-reveal suppressHydrationWarning>Contact is earned</h2>
+        <h2 id="contact-title" className="display display-md lg:col-span-4" data-reveal suppressHydrationWarning>When can I spar?</h2>
         <div className="grid gap-5 text-lg text-bone/85 lg:col-span-7 lg:col-start-6" data-reveal suppressHydrationWarning>
           <p>
             Your first sessions are about stance, footwork, defence and the jab. Nobody spars until a coach says they&apos;re ready.
